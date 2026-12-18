@@ -50,11 +50,14 @@ Homebrew itself is installed with its official script (needs `base-devel procps-
 Clone to `~/dotfiles`, then:
 
 ```bash
-./install.sh --dry-run   # preview links
-./install.sh
+./install.sh --dry-run     # preview backups and links, change nothing
+./install.sh               # packages, login shell, backups, links, Homebrew packages
+./install.sh --link-only   # only backups and links (e.g. after adding a package)
 ```
 
-To bring an existing config into the repo: `stow --adopt <package>`, then check `git diff`.
+Files that would block a link (such as CachyOS's default `~/.config/hypr` and `~/.config/noctalia`) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole folders. `~/.ssh` and `~/.local/share/applications` always stay real folders.
+
+To bring an existing config into the repo instead of replacing it: `stow --adopt <package>`, then check `git diff`.
 
 ## Secrets
 
