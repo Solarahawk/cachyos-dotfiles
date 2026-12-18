@@ -5,6 +5,12 @@
 git
 stow
 
+# Homebrew prerequisites (install.sh installs Homebrew itself)
+base-devel
+procps-ng
+curl
+file
+
 # Shell
 zsh
 
@@ -25,6 +31,7 @@ worktrunk
 
 # Terminal & dev tools
 ghostty
+ttf-jetbrains-mono
 tmux
 github-cli
 claude-code
@@ -35,3 +42,7 @@ claude-desktop
 # Security: Bitwarden desktop (SSH agent) and official CLI (bw)
 bitwarden
 bitwarden-cli
+
+# Gaming (cachyos-gaming-applications pulls in steam from multilib, enabled by default on CachyOS)
+cachyos-gaming-meta
+cachyos-gaming-applications

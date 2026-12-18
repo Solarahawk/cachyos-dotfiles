@@ -57,6 +57,25 @@ backup_conflicts() {
   return 0
 }
 
+# Add GitHub's ed25519 host key to known_hosts, but only if its fingerprint matches
+# the one GitHub publishes (docs.github.com: "GitHub's SSH key fingerprints").
+GITHUB_ED25519_FP="SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"
+add_github_host_key() {
+  local kh="$TARGET/.ssh/known_hosts" key fp
+  if [[ -f "$kh" ]] && ssh-keygen -F github.com -f "$kh" >/dev/null 2>&1; then
+    echo "    already in known_hosts"
+    return 0
+  fi
+  key="$(ssh-keyscan -t ed25519 github.com 2>/dev/null)"
+  fp="$(ssh-keygen -lf - <<<"$key" 2>/dev/null | awk '{print $2}')"
+  if [[ -n "$key" && "$fp" == "$GITHUB_ED25519_FP" ]]; then
+    echo "$key" >>"$kh" && chmod 600 "$kh"
+    echo "    added (fingerprint $fp verified)"
+  else
+    echo "    WARNING: GitHub's host key fingerprint didn't match (got: ${fp:-none}); not added" >&2
+  fi
+}
+
 link_dotfiles() {
   echo "==> Backing up files that would block stow"
   backup_conflicts
@@ -102,12 +121,21 @@ mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.c
 
 link_dotfiles
 
-echo "==> Installing Homebrew packages"
+echo "==> Trusting GitHub's SSH host key"
+add_github_host_key
+
+echo "==> Installing Homebrew"
 BREW=/home/linuxbrew/.linuxbrew/bin/brew
 if [[ -x "$BREW" ]]; then
-  "$BREW" bundle --file "$DOTFILES/Brewfile"
+  echo "    already installed"
 else
-  echo "    Homebrew not installed; skipping Brewfile (see README: Package sources)"
+  # Official installer into the default prefix (Homebrew Tier 1 requirement).
+  # NONINTERACTIVE skips its "press Enter" prompt; it still asks for sudo to create /home/linuxbrew.
+  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  # Its "Next steps" PATH advice is not needed: zsh/.config/zsh/.zshrc loads Homebrew, last in PATH.
 fi
 
-echo "==> Done. Log out and back in for the shell change to apply."
+echo "==> Installing Homebrew packages"
+"$BREW" bundle --file "$DOTFILES/Brewfile"
+
+echo "==> Done. Log out and back in, then finish the manual steps in the README (First-time setup)."

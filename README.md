@@ -39,19 +39,40 @@ Install from the first source that has the package:
 
 Shell plugins are cloned from their upstream repos by `zsh/.config/zsh/plugins.zsh`, not packaged.
 
-Homebrew itself is installed with its official script (needs `base-devel procps-ng curl file git`):
+`install.sh` installs Homebrew itself with its official script into the default prefix, `/home/linuxbrew/.linuxbrew`. Its prerequisites (`base-devel procps-ng curl file git`) are in `packages.txt`.
 
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
+## First-time setup
+
+On a fresh CachyOS install (Hyprland + Noctalia edition):
+
+1. **Clone over HTTPS.** The SSH key lives in Bitwarden, which isn't set up yet.
+   ```bash
+   git clone https://github.com/Solarahawk/cachyos-dotfiles.git ~/dotfiles
+   ```
+2. **Run the installer.** It asks for your password for pacman, `chsh` and the Homebrew installer.
+   ```bash
+   cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
+   ```
+   This installs the pacman packages, sets zsh as login shell, backs up conflicting defaults and links every package, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
+3. **Log out and back in**, so zsh and Hyprland's `SSH_AUTH_SOCK` take effect.
+4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
+   ```bash
+   ssh-add -l                # should list "Github - tardis"
+   ssh -T git@github.com     # should say "Hi Solarahawk!"
+   ```
+5. **Switch the repo to SSH:**
+   ```bash
+   git -C ~/dotfiles remote set-url origin git@github.com:Solarahawk/cachyos-dotfiles.git
+   ```
+6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in Bitwarden and already on GitHub).
+7. **Bitwarden CLI:** `bw login` (once). Then `load-tokens` in any shell that needs API tokens.
+8. **Optional:** `volta install node` if you need Node.js.
 
 ## Usage
 
-Clone to `~/dotfiles`, then:
-
 ```bash
 ./install.sh --dry-run     # preview backups and links, change nothing
-./install.sh               # packages, login shell, backups, links, Homebrew packages
+./install.sh               # everything in First-time setup step 2
 ./install.sh --link-only   # only backups and links (e.g. after adding a package)
 ```
 
