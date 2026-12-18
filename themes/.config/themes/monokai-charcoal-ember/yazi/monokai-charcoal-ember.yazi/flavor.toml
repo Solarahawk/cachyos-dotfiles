@@ -1,0 +1,141 @@
+# Monokai Charcoal Ember flavor for Yazi
+# The colors come from the orange variant of Ember High Contrast for VS Code
+# (vscode-ember-high-contrast, PALETTE in generate_themes.py), on the "coal" background (#000c18).
+# Yazi can't use transparent colors, so the VS Code theme's semi-transparent oranges are blended over #000c18:
+#   #6B340D = #E96401 at 0x75 (contrastBorder)
+#   #582D0F = #E96401 at 0x60 (list.inactiveSelectionBackground)
+#   #221915 = #E96401 at 0x25 (tab.hoverBackground)
+# Icons keep Yazi's built-in glyphs and colors. tmtheme.xml (next to this file) colors code previews.
+
+#:schema https://yazi-rs.github.io/schemas/theme.json
+
+[app]
+overall = { bg = "#000c18" }
+
+[mgr]
+cwd = { fg = "#E96401", bold = true }
+
+find_keyword = { fg = "#F9B031", bold = true, italic = true, underline = true }
+find_position = { fg = "#AE81FF", bg = "reset", bold = true, italic = true }
+
+symlink_target = { fg = "#8F8F8F", italic = true }
+
+marker_copied = { fg = "#19FC8E", bg = "#19FC8E" }
+marker_cut = { fg = "#F43F1A", bg = "#F43F1A" }
+marker_marked = { fg = "#02B5FC", bg = "#02B5FC" }
+marker_selected = { fg = "#F9B031", bg = "#F9B031" }
+
+count_copied = { fg = "#000c18", bg = "#19FC8E", bold = true }
+count_cut = { fg = "#000c18", bg = "#F43F1A", bold = true }
+count_selected = { fg = "#000c18", bg = "#F9B031", bold = true }
+
+border_symbol = "│"
+border_style = { fg = "#6B340D" }
+
+[tabs]
+active = { fg = "#000c18", bg = "#E96401", bold = true }
+inactive = { fg = "#E96401", bg = "#221915" }
+
+[mode]
+normal_main = { fg = "#000c18", bg = "#E96401", bold = true }
+normal_alt = { fg = "#E96401", bg = "#221915" }
+
+select_main = { fg = "#000c18", bg = "#AE81FF", bold = true }
+select_alt = { fg = "#AE81FF", bg = "#221915" }
+
+unset_main = { fg = "#000c18", bg = "#F43F1A", bold = true }
+unset_alt = { fg = "#F43F1A", bg = "#221915" }
+
+[indicator]
+parent = { fg = "#FFFFFF", bg = "#2C120B" }
+current = { fg = "#FFFFFF", bg = "#582D0F", bold = true }
+preview = { underline = true }
+
+[status]
+overall = { fg = "#FFFFFF", bg = "#000c18" }
+
+perm_sep = { fg = "#787878" }
+perm_type = { fg = "#02B5FC" }
+perm_read = { fg = "#F9B031" }
+perm_write = { fg = "#F43F1A" }
+perm_exec = { fg = "#19FC8E" }
+
+progress_label = { fg = "#FFFFFF", bold = true }
+progress_normal = { fg = "#E96401", bg = "#221915" }
+progress_error = { fg = "#F9B031", bg = "#F43F1A" }
+
+[which]
+border = { fg = "#E96401" }
+mask = { bg = "#000c18" }
+cand = { fg = "#E96401" }
+rest = { fg = "#787878" }
+desc = { fg = "#FFFFFF" }
+separator_style = { fg = "#787878" }
+
+[confirm]
+border = { fg = "#E96401" }
+title = { fg = "#E96401", bold = true }
+body = {}
+list = {}
+btn_yes = { fg = "#000c18", bg = "#E96401", bold = true }
+btn_no = {}
+
+[spot]
+border = { fg = "#E96401" }
+title = { fg = "#E96401", bold = true }
+tbl_col = { fg = "#E96401", bold = true }
+tbl_cell = { fg = "#FFFFFF", bg = "#582D0F" }
+
+[notify]
+title_info = { fg = "#19FC8E" }
+title_warn = { fg = "#E96401" }
+title_error = { fg = "#F43F1A" }
+
+[pick]
+border = { fg = "#E96401" }
+active = { fg = "#E96401", bold = true }
+inactive = {}
+
+[input]
+border = { fg = "#E96401" }
+title = { fg = "#E96401" }
+value = { fg = "#FFFFFF" }
+selected = { bg = "#3924BE" }
+
+[cmp]
+border = { fg = "#E96401" }
+active = { fg = "#FFFFFF", bg = "#582D0F", bold = true }
+inactive = {}
+
+[tasks]
+border = { fg = "#E96401" }
+title = { fg = "#E96401" }
+hovered = { fg = "#E96401", bold = true }
+
+[help]
+border = { fg = "#E96401" }
+chord = { fg = "#E96401" }
+action = { fg = "#FFFFFF" }
+hovered = { bg = "#582D0F", bold = true }
+
+[filetype]
+rules = [
+	# Image
+	{ mime = "**/image/*", fg = "#F9B031" },
+	# Media
+	{ mime = "**/{audio,video}/*", fg = "#AE81FF" },
+	# Archive
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#F43F1A" },
+	# Document
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "#43B9D8" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "#787878" },
+	# Special file
+	{ url = "*", is = "orphan", bg = "#F43F1A" },
+	{ url = "*", is = "exec", fg = "#19FC8E" },
+	# Dummy file
+	{ url = "*", is = "dummy", bg = "#F43F1A" },
+	{ url = "*/", is = "dummy", bg = "#F43F1A" },
+	# Fallback
+	{ url = "*/", fg = "#02B5FC" },
+]

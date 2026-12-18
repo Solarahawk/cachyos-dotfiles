@@ -1,0 +1,36 @@
+# Monokai Charcoal Ember: Ghostty theme
+# Colors come from the orange variant of Ember High Contrast for VS Code
+# (vscode-ember-high-contrast/themes/ember-high-contrast-orange.json).
+
+# ANSI palette: the theme's terminal.ansi* colors. Bright colors repeat the normal ones, as in the source.
+palette = 0=#8f8f8f
+palette = 1=#f43f1a
+palette = 2=#98d800
+palette = 3=#f9b031
+palette = 4=#5ccaef
+palette = 5=#f57f00
+palette = 6=#a57fff
+palette = 7=#f1f1f1
+palette = 8=#8f8f8f
+palette = 9=#f43f1a
+palette = 10=#98d800
+palette = 11=#f9b031
+palette = 12=#5ccaef
+palette = 13=#f57f00
+palette = 14=#a57fff
+palette = 15=#f1f1f1
+
+# Background: the palette's "coal" (#000c18). Foreground: editor.foreground.
+background = #000c18
+foreground = #ffffff
+
+# The cursor uses the orange accent color.
+cursor-color = #e96401
+cursor-text = #000c18
+
+# editor.selectionBackground with white text, which keeps contrast high
+selection-background = #3924be
+selection-foreground = #ffffff
+
+# Split dividers use the accent color, like terminal.border in the source
+split-divider-color = #e96401

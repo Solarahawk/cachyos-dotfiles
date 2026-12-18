@@ -1,0 +1,36 @@
+# Monokai Charcoal Ember for Herdr
+# The colors come from the orange variant of Ember High Contrast for VS Code
+# (vscode-ember-high-contrast, PALETTE in generate_themes.py), on the "coal" background (#000c18).
+#
+# Herdr has no theme files: a theme is a built-in palette plus color overrides in config.toml.
+# This table overrides all 19 of Herdr's color tokens, so the built-in underneath (dark_name) doesn't show through.
+# Copy it into ~/.config/herdr/config.toml.
+# [theme.custom.dark] only applies when [theme] auto_switch = true and the terminal reports a dark appearance.
+#
+# Herdr can't use transparent colors, so the VS Code theme's semi-transparent oranges are blended over #000c18:
+#   #BA5206 = #E96401 at 0xCC (list.activeSelectionBackground)
+#   #6B340D = #E96401 at 0x75 (contrastBorder)
+#   #582D0F = #E96401 at 0x60 (list.inactiveSelectionBackground)
+#   #3A2212 = #E96401 at 0x40 (scrollbarSlider.background)
+#   #221915 = #E96401 at 0x25 (tab.hoverBackground)
+
+[theme.custom.dark]
+accent = "#E96401"        # highlights and active borders: the orange accent
+panel_bg = "#000c18"      # tab bar, floating panels, overlays, modals
+sidebar_bg = "reset"      # the terminal's own background (#000c18 with the Ghostty theme)
+active_row_bg = "#582D0F" # active Space and focused Agent rows
+selection_bg = "#BA5206"  # Navigate-mode cursor row
+surface0 = "#221915"      # tab backgrounds and notices
+surface1 = "#3A2212"      # hovered or dragged rows
+surface_dim = "#6B340D"   # separators, the same dim orange as the other ports' borders
+overlay0 = "#787878"      # muted text and scrollbar track (the comment gray)
+overlay1 = "#8F8F8F"      # brighter muted text and scrollbar thumb
+text = "#FFFFFF"
+subtext0 = "#CFCFC2"      # second-rank labels
+mauve = "#AE81FF"         # branch names, key labels, resize mode
+green = "#19FC8E"         # done and idle
+yellow = "#F9B031"        # working
+red = "#F43F1A"           # blocked or needs attention
+blue = "#02B5FC"          # unseen and done notifications
+teal = "#43B9D8"          # notification markers
+peach = "#E96401"         # interrupted and warnings (VS Code's editorWarning.foreground)
