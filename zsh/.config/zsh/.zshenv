@@ -20,6 +20,18 @@ if command -v bat >/dev/null 2>&1; then
   export MANPAGER="bat -l man -p"
 fi
 
+# ---------- Starship ----------
+# Keep starship's config in its own XDG folder (with its reference themes) instead of ~/.config/starship.toml
+[[ -r "$XDG_CONFIG_HOME/starship/starship.toml" ]] && export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
+
+# ---------- lazygit theme ----------
+# Layer Monokai Charcoal Ember over lazygit's own config.yml (needs the lazygit and themes packages stowed)
+_lg_theme="$XDG_CONFIG_HOME/themes/monokai-charcoal-ember/lazygit/monokai_charcoal_ember.yml"
+if [[ -r "$XDG_CONFIG_HOME/lazygit/config.yml" && -r "$_lg_theme" ]]; then
+  export LG_CONFIG_FILE="$XDG_CONFIG_HOME/lazygit/config.yml,$_lg_theme"
+fi
+unset _lg_theme
+
 # ---------- SSH ----------
 # Bitwarden desktop's SSH agent. Hyprland sets this too; this covers console logins.
 export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"

@@ -13,6 +13,11 @@ Each top-level folder is a stow package laid out like `$HOME`. Stowing it symlin
 | `noctalia` | `~/.config/noctalia/`                            | Noctalia shell: bar, wallpaper, theme, idle |
 | `steam`    | `~/.local/share/applications/steam.desktop`      | Steam launcher with `GDK_SCALE=2` for the 2x HiDPI screen |
 | `ssh`      | `~/.ssh/config`, `~/.ssh/*.pub`                  | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
+| `themes`   | `~/.config/themes/`                              | Custom themes for many apps, starting with Monokai Charcoal Ember; other packages link or point into it |
+| `atuin`    | `~/.config/atuin/config.toml`                    | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
+| `ghostty`  | `~/.config/ghostty/`                             | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light) |
+| `lazygit`  | `~/.config/lazygit/config.yml`                   | Git TUI; theme layered on via `LG_CONFIG_FILE` in `.zshenv` |
+| `starship` | `~/.config/starship/`                            | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `.zshenv` |
 
 Also:
 
