@@ -5,7 +5,7 @@
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-STOW_PACKAGES=(zsh hypr noctalia steam ssh)
+STOW_PACKAGES=(zsh hypr noctalia steam ssh themes atuin ghostty lazygit starship)
 
 if [[ "${1:-}" == "--dry-run" ]]; then
   stow --dir "$DOTFILES" --target "$HOME" --no --verbose=1 "${STOW_PACKAGES[@]}"
