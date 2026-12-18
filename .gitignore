@@ -1,0 +1,8 @@
+# Secrets: keep machine-local, never commit
+access-tokens.zsh
+*.secret
+*.local.zsh
+.env
+
+# zsh plugins are cloned at runtime by plugins.zsh
+zsh/.config/zsh/plugins/
