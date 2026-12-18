@@ -4,5 +4,10 @@ access-tokens.zsh
 *.local.zsh
 .env
 
+# SSH: only the config and public keys belong here; private keys live in Bitwarden
+ssh/.ssh/*
+!ssh/.ssh/config
+!ssh/.ssh/*.pub
+
 # zsh plugins are cloned at runtime by plugins.zsh
 zsh/.config/zsh/plugins/

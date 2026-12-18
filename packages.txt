@@ -20,3 +20,16 @@ starship
 neovim
 lazygit
 yazi
+
+# Terminal & dev tools
+ghostty
+tmux
+github-cli
+claude-code
+
+# Desktop apps
+claude-desktop
+
+# Security: Bitwarden desktop (SSH agent) and official CLI (bw)
+bitwarden
+bitwarden-cli

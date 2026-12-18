@@ -12,6 +12,7 @@ Each top-level folder is a stow package laid out like `$HOME`. Stowing it symlin
 | `hypr`     | `~/.config/hypr/`                                | Hyprland (Lua config) |
 | `noctalia` | `~/.config/noctalia/`                            | Noctalia shell: bar, wallpaper, theme, idle |
 | `steam`    | `~/.local/share/applications/steam.desktop`      | Steam launcher with `GDK_SCALE=2` for the 2x HiDPI screen |
+| `ssh`      | `~/.ssh/config`, `~/.ssh/*.pub`                  | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
 
 Also:
 
