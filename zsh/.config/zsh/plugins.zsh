@@ -23,6 +23,11 @@ zplugin-update() {
   done
 }
 
+# zsh-vi-mode first. Initialize it now rather than at the first prompt,
+# so key bindings set later in .zshrc (fzf, atuin) aren't overwritten.
+ZVM_INIT_MODE=sourcing
+_zplugin_load jeffreytse zsh-vi-mode
+
 _zplugin_load zsh-users zsh-autosuggestions
 _zplugin_load zsh-users zsh-history-substring-search
 _zplugin_load zdharma-continuum fast-syntax-highlighting

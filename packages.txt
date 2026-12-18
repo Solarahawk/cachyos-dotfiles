@@ -20,6 +20,8 @@ starship
 neovim
 lazygit
 yazi
+lf
+worktrunk
 
 # Terminal & dev tools
 ghostty
