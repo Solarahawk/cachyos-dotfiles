@@ -29,7 +29,7 @@ Install from the first source that has the package:
 3. **Homebrew**, `homebrew-core` only, for CLI tools pacman lacks → `Brewfile`.
    - No third-party taps.
    - Never install anything pacman already provides (especially `python`, `pkg-config`, `openssl`, compilers).
-   - Homebrew's dirs go at the **end** of `PATH` (see `zsh/.config/zsh/.zprofile`), so pacman's tools always win over Homebrew's copies.
+   - Homebrew's dirs go at the **end** of `PATH` (see the Homebrew section of `zsh/.config/zsh/.zshrc`), so pacman's tools always win over Homebrew's copies.
 4. **Never the AUR.** User-maintained packages aren't trusted here.
 
 Shell plugins are cloned from their upstream repos by `zsh/.config/zsh/plugins.zsh`, not packaged.

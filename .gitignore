@@ -11,3 +11,6 @@ ssh/.ssh/*
 
 # zsh plugins are cloned at runtime by plugins.zsh
 zsh/.config/zsh/plugins/
+
+# zsh completion cache (belongs in $XDG_CACHE_HOME/zsh; ignore strays)
+.zcompdump*

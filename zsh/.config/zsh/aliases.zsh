@@ -1,7 +1,7 @@
 # =========================================================
 # Aliases
 # =========================================================
-alias flushdns='sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder'
+alias flushdns='resolvectl flush-caches'  # systemd-resolved
 
 # Better ls
 alias ls='eza --icons'

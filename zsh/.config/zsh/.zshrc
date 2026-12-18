@@ -30,10 +30,23 @@ setopt NUMERIC_GLOB_SORT  # sort file10 after file9, not after file1
 eval "$(zoxide init zsh)"
 
 # =========================================================
+# Homebrew
+# =========================================================
+# Here rather than .zprofile: Linux terminals and Hyprland don't start login
+# shells, so .zprofile wouldn't run. Keep Homebrew's env vars, but move its
+# dirs to the END of PATH so pacman's tools always win.
+typeset -U path fpath  # no duplicates when shells are nested
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
+  path=(${path:#/home/linuxbrew/.linuxbrew/*} /home/linuxbrew/.linuxbrew/bin /home/linuxbrew/.linuxbrew/sbin)
+fi
+
+# =========================================================
 # Completion
 # =========================================================
 
-# Load completion system
+# Load completion system once, after every fpath change
+# (including Homebrew's site-functions, added just above)
 autoload -Uz compinit
 
 # Initialize completion with cached metadata file
@@ -46,36 +59,23 @@ zstyle ':completion:*' menu select
 # Example: "doc" can complete to "Documents"
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'  # lowercase input matches upper and lower
 
-# The next line enables shell command completion for gcloud.
-#if [ -f '/Users/ndrollin/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/ndrollin/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
+# =========================================================
+# Plugins
+# =========================================================
+# Loaded before fzf and atuin: zsh-vi-mode resets key bindings when it
+# initializes, so anything that binds keys must come after it.
+source "$ZDOTDIR/plugins.zsh"
 
 # =========================================================
 # Fuzzy finder
 # =========================================================
-if [[ -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh ]]; then
-  source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
-  source /opt/homebrew/opt/fzf/shell/completion.zsh
-fi
-
-# Enable tmux sesh completions
-fpath=(~/.config/zsh/.completions $fpath)
-autoload -U compinit
-compinit
-# End of sesh completions
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/ndrollin/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
-
-# Enable ZVM (Zsh-Vi-Mode)
-source /opt/homebrew/opt/zsh-vi-mode/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+# Ctrl-T (files), Ctrl-R (history, overridden by atuin below), Alt-C (cd)
+source <(fzf --zsh)
 
 # Worktrunk
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
-#. "$HOME/.atuin/bin/env"
+# Shell history search (binds Ctrl-R and Up)
 eval "$(atuin init zsh)"
 
 # =========================================================
@@ -85,8 +85,8 @@ eval "$(atuin init zsh)"
 # fzf configuration
 source "$ZDOTDIR/fzf.zsh"
 
-# Access Tokens
-source "$ZDOTDIR/access-tokens.zsh"
+# Bitwarden helpers for API tokens (bwu, bwget, load-tokens)
+source "$ZDOTDIR/bitwarden.zsh"
 
 # Aliases
 source "$ZDOTDIR/aliases.zsh"
@@ -94,12 +94,5 @@ source "$ZDOTDIR/aliases.zsh"
 # Custom keybindings
 source "$ZDOTDIR/bindings.zsh"
 
-# Plugins and plugin manager
-source "$ZDOTDIR/plugins.zsh"
-
 # Prompt/theme
 source "$ZDOTDIR/prompt.zsh"
-
-export VOLTA_HOME="$HOME/.volta"
-export PATH="$VOLTA_HOME/bin:$PATH"
-
