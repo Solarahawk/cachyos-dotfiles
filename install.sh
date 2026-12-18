@@ -1,54 +1,64 @@
 #!/usr/bin/env bash
 # Reapply these dotfiles on a CachyOS install.
-#   ./install.sh              install packages, set zsh as login shell, back up conflicting files, stow all packages
-#   ./install.sh --link-only  only back up conflicting files and stow (no packages, no chsh)
+#   ./install.sh              install packages, set zsh as login shell, back up conflicting files, link everything
+#   ./install.sh --link-only  only back up conflicting files and link (no packages, no chsh)
 #   ./install.sh --dry-run    show what would be backed up and linked, change nothing
-# DOTFILES_TARGET overrides the target directory (default: $HOME), e.g. for testing.
+# DOTFILES_TARGET overrides the home directory to link into (default: $HOME), e.g. for testing.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${DOTFILES_TARGET:-$HOME}"
-STOW_PACKAGES=(zsh hypr noctalia steam ssh themes atuin ghostty lazygit starship)
 MODE="${1:-full}"
 
-# Folders that must stay real directories, never links into the repo:
+# Two stow roots, as "folder-in-repo:target-under-home":
+#   config/  each app folder is that app's ~/.config/<app> folder
+#   home/    the few files that live outside ~/.config, laid out like ~
+ROOTS=("config:.config" "home:")
+
+# Folders (relative to home) that must stay real directories, never links into the repo:
+#   .config                    holds many other apps' folders
 #   .ssh                       private (700) and holds known_hosts
 #   .local/share/applications  apps (Steam games, etc.) write their own launchers here
-KEEP_REAL=(.ssh .local .local/share .local/share/applications .config)
+KEEP_REAL=(.config .ssh .local .local/share .local/share/applications)
 
-# Move files that would block stow (real files where a package wants a link) into
+# Path under home for a path inside a root ("" means home itself)
+target_rel() { local sub="$1" rel="$2"; echo "${sub:+$sub/}$rel"; }
+
+# Move files that would block stow (real files where the repo wants a link) into
 # a timestamped backup folder, keeping their paths. Then remove directories left
 # empty, so stow can link whole folders (apps that rewrite their config by
 # replacing the file, like Noctalia's settings, then still write into the repo).
 backup_conflicts() {
-  local dry="${1:-}" backup pkg rel src tgt moved=0
+  local dry="${1:-}" backup root pkg sub rel trel src tgt moved=0
   backup="$TARGET/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-  for pkg in "${STOW_PACKAGES[@]}"; do
+  for root in "${ROOTS[@]}"; do
+    pkg="${root%%:*}" sub="${root#*:}"
     while IFS= read -r -d '' rel; do
       rel="${rel#./}"
+      trel="$(target_rel "$sub" "$rel")"
       src="$DOTFILES/$pkg/$rel"
-      tgt="$TARGET/$rel"
+      tgt="$TARGET/$trel"
       [[ -e "$tgt" || -L "$tgt" ]] || continue
       # Already linked into this repo (directly or through a linked parent folder)
       [[ "$(readlink -f "$tgt")" == "$(readlink -f "$src")" ]] && continue
       if [[ -n "$dry" ]]; then
-        echo "    would back up: ~/${rel}"
+        echo "    would back up: ~/${trel}"
       else
-        mkdir -p "$backup/$(dirname "$rel")"
-        mv "$tgt" "$backup/$rel"
-        echo "    backed up: ~/${rel}"
+        mkdir -p "$backup/$(dirname "$trel")"
+        mv "$tgt" "$backup/$trel"
+        echo "    backed up: ~/${trel}"
       fi
       moved=1
     done < <(cd "$DOTFILES/$pkg" && find . \( -type f -o -type l \) -print0)
 
     # Remove folders the backup left empty, deepest first. Only folders that also
-    # exist in this package are touched, and never the ones in KEEP_REAL.
+    # exist in the repo are touched, and never the ones in KEEP_REAL.
     [[ -z "$dry" ]] || continue
     while IFS= read -r rel; do
-      rel="${rel#./}"
-      [[ " ${KEEP_REAL[*]} " == *" $rel "* ]] && continue
-      [[ -d "$TARGET/$rel" && ! -L "$TARGET/$rel" ]] || continue
-      rmdir "$TARGET/$rel" 2>/dev/null || true
+      trel="$(target_rel "$sub" "${rel#./}")"
+      [[ " ${KEEP_REAL[*]} " == *" $trel "* ]] && continue
+      [[ -d "$TARGET/$trel" && ! -L "$TARGET/$trel" ]] || continue
+      rmdir "$TARGET/$trel" 2>/dev/null || true
     done < <(cd "$DOTFILES/$pkg" && find . -mindepth 1 -type d | awk '{ print gsub("/", "/"), $0 }' | sort -rn | cut -d' ' -f2-)
   done
   if (( moved )) && [[ -z "$dry" ]]; then
@@ -76,15 +86,23 @@ add_github_host_key() {
   fi
 }
 
+# Run stow for every root; extra arguments (e.g. --no) are passed through
+stow_roots() {
+  local root
+  for root in "${ROOTS[@]}"; do
+    stow --dir "$DOTFILES" --target "$TARGET/${root#*:}" --verbose=1 "$@" "${root%%:*}"
+  done
+}
+
 link_dotfiles() {
   echo "==> Backing up files that would block stow"
   backup_conflicts
-  # Create the KEEP_REAL folders so stow links the files inside them, not the folders
+  # Create the KEEP_REAL folders so stow links the entries inside them, not the folders
   local dir
   for dir in "${KEEP_REAL[@]}"; do mkdir -p "$TARGET/$dir"; done
   chmod 700 "$TARGET/.ssh"
   echo "==> Linking dotfiles"
-  stow --dir "$DOTFILES" --target "$TARGET" --verbose=1 "${STOW_PACKAGES[@]}"
+  stow_roots
 }
 
 case "$MODE" in
@@ -92,7 +110,7 @@ case "$MODE" in
     echo "==> Files that would be backed up"
     backup_conflicts dry
     echo "==> Links stow would create now (files listed above are linked after their backup)"
-    { stow --dir "$DOTFILES" --target "$TARGET" --no --verbose=1 "${STOW_PACKAGES[@]}" 2>&1 || true; } \
+    { stow_roots --no 2>&1 || true; } \
       | grep -E '^(LINK|UNLINK|MKDIR)' | sed 's/^/    /' || echo "    (nothing new to link)"
     exit 0
     ;;
@@ -132,7 +150,7 @@ else
   # Official installer into the default prefix (Homebrew Tier 1 requirement).
   # NONINTERACTIVE skips its "press Enter" prompt; it still asks for sudo to create /home/linuxbrew.
   NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  # Its "Next steps" PATH advice is not needed: zsh/.config/zsh/.zshrc loads Homebrew, last in PATH.
+  # Its "Next steps" PATH advice is not needed: config/zsh/.zshrc loads Homebrew, last in PATH.
 fi
 
 echo "==> Installing Homebrew packages"
