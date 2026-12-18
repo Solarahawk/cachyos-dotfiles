@@ -5,12 +5,12 @@ access-tokens.zsh
 .env
 
 # SSH: only the config and public keys belong here; private keys live in Bitwarden
-ssh/.ssh/*
-!ssh/.ssh/config
-!ssh/.ssh/*.pub
+home/.ssh/*
+!home/.ssh/config
+!home/.ssh/*.pub
 
 # zsh plugins are cloned at runtime by plugins.zsh
-zsh/.config/zsh/plugins/
+config/zsh/plugins/
 
 # zsh completion cache (belongs in $XDG_CACHE_HOME/zsh; ignore strays)
 .zcompdump*

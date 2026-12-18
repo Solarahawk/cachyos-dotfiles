@@ -14,7 +14,7 @@ file
 # Shell
 zsh
 
-# Used by the zsh config (zsh/.config/zsh)
+# Used by the zsh config (config/zsh)
 zoxide
 atuin
 fzf

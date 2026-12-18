@@ -1,5 +1,5 @@
 # Ghostty config (ported from the macOS dotfiles)
-# Themes live in ./themes; monokai-charcoal-ember links to ~/.config/themes (the `themes` package).
+# Themes live in ./themes; monokai-charcoal-ember links to ~/.config/themes (config/themes in the repo).
 # Dark/light follows the desktop color scheme.
 
 font-family = "JetBrains Mono"

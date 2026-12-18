@@ -25,7 +25,7 @@ fi
 [[ -r "$XDG_CONFIG_HOME/starship/starship.toml" ]] && export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
 
 # ---------- lazygit theme ----------
-# Layer Monokai Charcoal Ember over lazygit's own config.yml (needs the lazygit and themes packages stowed)
+# Layer Monokai Charcoal Ember over lazygit's own config.yml (needs config/lazygit and config/themes linked)
 _lg_theme="$XDG_CONFIG_HOME/themes/monokai-charcoal-ember/lazygit/monokai_charcoal_ember.yml"
 if [[ -r "$XDG_CONFIG_HOME/lazygit/config.yml" && -r "$_lg_theme" ]]; then
   export LG_CONFIG_FILE="$XDG_CONFIG_HOME/lazygit/config.yml,$_lg_theme"
