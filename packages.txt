@@ -1,0 +1,22 @@
+# Packages installed by install.sh (pacman, CachyOS/Arch repos).
+# One per line; '#' starts a comment.
+
+# Dotfiles tooling
+git
+stow
+
+# Shell
+zsh
+
+# Used by the zsh config (zsh/.config/zsh)
+zoxide
+atuin
+fzf
+fd
+bat
+eza
+ripgrep
+starship
+neovim
+lazygit
+yazi
