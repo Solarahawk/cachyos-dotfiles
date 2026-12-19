@@ -3,6 +3,6 @@
 # Dark/light follows the desktop color scheme.
 
 font-family = "JetBrains Mono"
-font-size = 14
+font-size = 11
 theme = dark:monokai-charcoal-ember,light:blueberry-peach-light
 window-decoration = none
