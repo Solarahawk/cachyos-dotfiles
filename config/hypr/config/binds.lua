@@ -74,6 +74,19 @@ hl.bind(mainMod .. " + Plus", function() zoomfunction(0.3) end, { repeating = tr
 hl.bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
 hl.bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
 
+-- macOS-style copy/paste on left Alt (where Cmd sits on a Mac).
+-- Terminals keep Ctrl+C as cancel, so they get Ctrl+Shift+C/V; other apps get Ctrl+C/V.
+local terminalClasses = { ["com.mitchellh.ghostty"] = true, ["kitty"] = true }
+local function macShortcut(key)
+    return function()
+        local win = hl.get_active_window()
+        local mods = (win and terminalClasses[win.class]) and "CTRL SHIFT" or "CTRL"
+        hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key }))
+    end
+end
+hl.bind("ALT + C", macShortcut("C"))
+hl.bind("ALT + V", macShortcut("V"))
+
 
 ------------------
 ---- LAUNCHER ----
