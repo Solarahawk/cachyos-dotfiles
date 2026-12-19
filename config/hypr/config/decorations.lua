@@ -23,6 +23,9 @@ hl.config({
             border_locked_inactive = CACHYGRAY,
         },
         groupbar = {
+            font_size   = 14,                -- default 8
+            height      = 20,                -- default 14; leave room for the larger text
+            font_family = "JetBrains Mono",  -- match Ghostty
             col = {
                 active = CACHYLGREEN,
                 inactive = CACHYGRAY,
