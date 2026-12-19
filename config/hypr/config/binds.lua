@@ -15,28 +15,55 @@ end
 
 -- Window manipulation
 hl.bind(mainMod .. " + Escape",      hl.dsp.exec_cmd("hyprctl kill"))
-hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
+hl.bind("ALT + Q",                   hl.dsp.window.close()) -- Cmd+Q position
 hl.bind(mainMod .. " + ALT + Space", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
-hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
+hl.bind(mainMod .. " + CONTROL + D", hl.dsp.window.fullscreen({ mode = 1 }))
+hl.bind(mainMod .. " + CONTROL + F", hl.dsp.window.fullscreen())
+hl.bind(mainMod .. " + CONTROL + J", hl.dsp.layout("togglesplit"))
 
 -- Change focus
 hl.bind(mainMod .. " + Left",  hl.dsp.focus({ direction = "left" }))
 hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
+-- vi keys (modified i3)
+hl.bind(mainMod .. " + H",     hl.dsp.focus({ direction = "left" }))
+hl.bind(mainMod .. " + J",     hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + K",     hl.dsp.focus({ direction = "up" }))
+hl.bind(mainMod .. " + L",     hl.dsp.focus({ direction = "right" }))
 hl.bind("ALT + Tab",           hl.dsp.window.cycle_next())
-hl.bind(mainMod .. " + Tab",   hl.dsp.exec_cmd(noctCall .. "window-switcher"))
+hl.bind(mainMod .. " + Tab",   hl.dsp.focus({ workspace = "previous" })) -- i3 back-and-forth
+hl.bind(mainMod .. " + CONTROL + Tab", hl.dsp.exec_cmd(noctCall .. "window-switcher"))
+
+-- Stacks (Hyprland groups: windows sharing one tile, with a tab bar)
+hl.bind(mainMod .. " + comma", hl.dsp.group.toggle())   -- make the focused window a stack, or break it up
+hl.bind(mainMod .. " + ALT + H", hl.dsp.group.prev())   -- previous / next window in the stack
+hl.bind(mainMod .. " + ALT + L", hl.dsp.group.next())
+-- Super+Ctrl+Shift+h/j/k/l: join the stack in that direction, or leave the current stack that way
+local function stackMove(dir)
+    return function()
+        local win = hl.get_active_window()
+        if win and win.group and win.group.size > 1 then
+            hl.dispatch(hl.dsp.window.move({ out_of_group = dir }))
+        else
+            hl.dispatch(hl.dsp.window.move({ into_group = dir }))
+        end
+    end
+end
+hl.bind(mainMod .. " + CONTROL + SHIFT + H", stackMove("l"))
+hl.bind(mainMod .. " + CONTROL + SHIFT + J", stackMove("d"))
+hl.bind(mainMod .. " + CONTROL + SHIFT + K", stackMove("u"))
+hl.bind(mainMod .. " + CONTROL + SHIFT + L", stackMove("r"))
 
 -- Move active window around workspaces & monitors
 hl.bind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(1),     hl.dsp.window.move({ monitor = MONITOR1 }))
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monitor = MONITOR2 }))
-hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))
+hl.bind(mainMod .. " + SHIFT + H",                    hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + J",                    hl.dsp.window.move({ direction = "d" }))
+hl.bind(mainMod .. " + SHIFT + K",                    hl.dsp.window.move({ direction = "u" }))
+hl.bind(mainMod .. " + SHIFT + L",                    hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
 hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
 hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
@@ -74,7 +101,7 @@ hl.bind(mainMod .. " + Plus", function() zoomfunction(0.3) end, { repeating = tr
 hl.bind(mainMod .. " + code:82", function() zoomfunction(-0.3) end, { repeating = true })
 hl.bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating = true })
 
--- macOS-style copy/paste on left Alt (where Cmd sits on a Mac).
+-- macOS-style app shortcuts on left Alt (where Cmd sits on a Mac).
 -- Terminals keep Ctrl+C as cancel, so they get Ctrl+Shift+C/V; other apps get Ctrl+C/V.
 local terminalClasses = { ["com.mitchellh.ghostty"] = true, ["kitty"] = true }
 local function macShortcut(key)
@@ -86,6 +113,8 @@ local function macShortcut(key)
 end
 hl.bind("ALT + C", macShortcut("C"))
 hl.bind("ALT + V", macShortcut("V"))
+hl.bind("ALT + W", macShortcut("W")) -- close tab
+hl.bind("ALT + T", macShortcut("T")) -- new tab
 
 
 ------------------
@@ -93,17 +122,17 @@ hl.bind("ALT + V", macShortcut("V"))
 ------------------
 
 hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
-hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
-hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
-hl.bind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
+hl.bind(mainMod .. " + CONTROL + E",hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
+hl.bind(mainMod .. " + CONTROL + T",hl.dsp.exec_cmd(launchPrefix .. EDITOR))
+hl.bind(mainMod .. " + CONTROL + C",hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("XF86Calculator",           hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
-hl.bind(mainMod .. " + W",          hl.dsp.exec_cmd(launchPrefix .. BROWSER))
+hl.bind(mainMod .. " + CONTROL + W",hl.dsp.exec_cmd(launchPrefix .. BROWSER))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
-hl.bind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
-hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
+hl.bind(mainMod .. " + CONTROL + Z",hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
+hl.bind(mainMod .. " + CONTROL + X",hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
 hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher"))
 hl.bind(mainMod .. " + period",     hl.dsp.exec_cmd(noctCall .. "panel-toggle launcher /emo"))
-hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd(noctCall .. "session lock"))
+hl.bind(mainMod .. " + CONTROL + L",hl.dsp.exec_cmd(noctCall .. "session lock"))
 hl.bind(mainMod .. " + ALT + C",    hl.dsp.exec_cmd(noctCall .. "panel-toggle session"))
 
 ---------------------------
@@ -131,27 +160,33 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(noctCall .. "brightness-down"),
 -------------------
 
 -- Screen Capture
-hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
+hl.bind(mainMod .. " + CONTROL + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
 hl.bind("Print",               hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
 
 -- Theming and Wallpaper
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
+hl.bind(mainMod .. " + CONTROL + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
 
 -- Clipboard
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+hl.bind(mainMod .. " + CONTROL + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
 
 -- Notifications
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center notifications"))
+hl.bind(mainMod .. " + CONTROL + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center notifications"))
 
 -------------------------------
 ---- WORKSPACES & MONITORS ----
 -------------------------------
 
--- Focus on monitors
-hl.bind(mainMod .. " + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
-hl.bind(mainMod .. " + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
-hl.bind(mainMod .. " + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
+-- Modified i3 workspaces: Super+key goes there, Super+Shift+key moves the window there.
+-- 1-9 are numbered workspaces; letters are named ones. H/J/K/L are left for focus.
+for d = 1, 9 do
+    hl.bind(mainMod .. " + " .. digitCode(d),             hl.dsp.focus({ workspace = d }))
+    hl.bind(mainMod .. " + SHIFT + " .. digitCode(d),     hl.dsp.window.move({ workspace = d }))
+end
+for k in ("ABCDEFGIMNOPQRSTUVWXYZ"):gmatch(".") do
+    hl.bind(mainMod .. " + " .. k,                        hl.dsp.focus({ workspace = "name:" .. k }))
+    hl.bind(mainMod .. " + SHIFT + " .. k,                hl.dsp.window.move({ workspace = "name:" .. k }))
+end
 
 -- Focus on workspace number
 -- Absolute
@@ -177,5 +212,5 @@ hl.bind(mainMod .. " + CONTROL + mouse_up",   hl.dsp.focus({ workspace = "m-1" }
 hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }))
 
 -- Special workspace (scratchpad)
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
-hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
+hl.bind(mainMod .. " + CONTROL + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
+hl.bind(mainMod .. " + CONTROL + S",         hl.dsp.workspace.toggle_special())
