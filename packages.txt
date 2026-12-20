@@ -42,7 +42,6 @@ claude-desktop
 brave-bin
 mailspring
 obsidian
-freetube
 
 # Security: Bitwarden desktop (SSH agent) and official CLI (bw)
 bitwarden
