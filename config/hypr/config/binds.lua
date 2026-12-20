@@ -178,14 +178,15 @@ hl.bind(mainMod .. " + CONTROL + A", hl.dsp.exec_cmd(noctCall .. "panel-toggle c
 -------------------------------
 
 -- Modified i3 workspaces: Super+key goes there, Super+Shift+key moves the window there.
--- 1-9 are numbered workspaces; letters are named ones. H/J/K/L are left for focus.
+-- 1-9 are numbered workspaces; letters map to 101-126 (see letterWorkspace in variables.lua).
 for d = 1, 9 do
     hl.bind(mainMod .. " + " .. digitCode(d),             hl.dsp.focus({ workspace = d }))
     hl.bind(mainMod .. " + SHIFT + " .. digitCode(d),     hl.dsp.window.move({ workspace = d }))
 end
-for k in ("ABCDEFGIMNOPQRSTUVWXYZ"):gmatch(".") do
-    hl.bind(mainMod .. " + " .. k,                        hl.dsp.focus({ workspace = "name:" .. k }))
-    hl.bind(mainMod .. " + SHIFT + " .. k,                hl.dsp.window.move({ workspace = "name:" .. k }))
+for k in WORKSPACE_LETTERS:gmatch(".") do
+    local ws = letterWorkspace(k)
+    hl.bind(mainMod .. " + " .. k,                        hl.dsp.focus({ workspace = ws }))
+    hl.bind(mainMod .. " + SHIFT + " .. k,                hl.dsp.window.move({ workspace = ws }))
 end
 
 -- Focus on workspace number
