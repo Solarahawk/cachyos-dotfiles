@@ -35,9 +35,13 @@ ttf-jetbrains-mono
 tmux
 github-cli
 claude-code
+zed
 
 # Desktop apps
 claude-desktop
+brave-bin
+mailspring
+obsidian
 
 # Security: Bitwarden desktop (SSH agent) and official CLI (bw)
 bitwarden
