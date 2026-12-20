@@ -86,6 +86,20 @@ Files that would block a link (such as CachyOS's default `~/.config/hypr` and `~
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
 
+## HDR in games
+
+Hyprland switches the display to HDR when a fullscreen game asks for it (`render:cm_auto_hdr`, on by default). Proton games only ask when they run inside gamescope with HDR on. Steam launch options live in Steam, not in this repo, so set them per game under Properties → General → Launch Options, with **proton-cachyos-slr** under Compatibility:
+
+```
+gamescope -f -W 3840 -H 2400 --hdr-enabled --hdr-debug-force-support -- env DXVK_HDR=1 %command%
+```
+
+- `--hdr-debug-force-support` turns on HDR in gamescope even though nested gamescope doesn't detect it from Hyprland.
+- `env DXVK_HDR=1` is needed because gamescope sets `DXVK_HDR=0` for the game.
+- For heavy games on the Radeon 680M, render at a lower resolution and let gamescope scale it to the panel: add `-w 1920 -h 1200` and set the game to 1920×1200.
+
+Then turn on HDR in the game's own display settings.
+
 ## Secrets
 
 Never commit tokens. `access-tokens.zsh` and `*.local.zsh` are git-ignored; keep them only on the machine.
