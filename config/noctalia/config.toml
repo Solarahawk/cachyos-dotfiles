@@ -4,7 +4,7 @@ ui_scale = 1.20
 [bar.default]
 center = []
 concave_edge_corners = true
-end = [ "media", "spacer_1", "tray", "spacer_1", "network", "volume", "spacer_1", "clock", "notifications", "spacer_1", "session" ]
+end = [ "media", "spacer_1", "tray", "spacer_1", "network", "volume", "battery", "spacer_1", "clock", "notifications", "spacer_1", "session" ]
 margin_edge = 0
 margin_ends = 0
 radius_bottom_left = 12
@@ -88,6 +88,12 @@ wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
     builtin_ids = [ "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "qt", "alacritty" ]
+
+[widget.battery]
+color = "secondary"
+display_mode = "graphic"
+show_label = false
+type = "battery"
 
 [widget.clock]
 color = "secondary"
