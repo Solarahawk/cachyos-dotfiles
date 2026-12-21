@@ -115,6 +115,9 @@ hl.bind("ALT + C", macShortcut("C"))
 hl.bind("ALT + V", macShortcut("V"))
 hl.bind("ALT + W", macShortcut("W")) -- close tab
 hl.bind("ALT + T", macShortcut("T")) -- new tab
+hl.bind("ALT + N", macShortcut("N")) -- new window
+hl.bind("ALT + A", macShortcut("A")) -- select all
+hl.bind("ALT + Z", macShortcut("Z")) -- undo
 
 
 ------------------
