@@ -30,6 +30,7 @@ Also:
 - `packages.txt`: pacman packages to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
 - `install.sh`: installs packages, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`
+- `docs/planning/`: notes on planned changes, not yet applied
 
 ## Package sources
 
