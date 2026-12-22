@@ -1,6 +1,10 @@
 # cachyos-dotfiles
 
-Dotfiles for CachyOS with Hyprland and the Noctalia shell, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Dotfiles for CachyOS with KDE Plasma, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+
+- **Now:** KDE Plasma 6 on Wayland, the gaming-first desktop, installed by the CachyOS installer (KDE Plasma edition, `plasma-login-manager`). Plasma's own settings are made in System Settings and aren't tracked here yet.
+- **Planned (phase 2):** a Sway session for work, with its config in `config/sway/`.
+- **Previous install:** the Hyprland and Noctalia configs are kept, unlinked, in `dormant/`.
 
 ## Layout
 
@@ -15,8 +19,6 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 |---|---|---|
 | `config/zsh/` | `~/.config/zsh/` | zsh config, kept under XDG via `ZDOTDIR` |
 | `home/.zshenv` | `~/.zshenv` | Points zsh at `~/.config/zsh` (the only zsh file in `~`) |
-| `config/hypr/` | `~/.config/hypr/` | Hyprland (Lua config) |
-| `config/noctalia/` | `~/.config/noctalia/` | Noctalia shell: bar, wallpaper, theme, idle |
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
 | `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light) |
@@ -31,6 +33,7 @@ Also:
 - `Brewfile`: Homebrew packages to install (see Package sources)
 - `install.sh`: installs packages, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`
 - `docs/planning/`: notes on planned changes, not yet applied
+- `dormant/`: configs for apps that aren't installed now, kept for later and **not linked**: `dormant/hypr/` (Hyprland, Lua config) and `dormant/noctalia/` (Noctalia shell) from the previous install. To use one again, `git mv dormant/<app> config/<app>` and run `./install.sh --link-only`.
 
 ## Package sources
 
@@ -50,7 +53,7 @@ Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, 
 
 ## First-time setup
 
-On a fresh CachyOS install (Hyprland + Noctalia edition):
+On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it installs Plasma and its apps, so `packages.txt` only adds what's chosen on top):
 
 1. **Clone over HTTPS.** The SSH key lives in Bitwarden, which isn't set up yet.
    ```bash
@@ -61,10 +64,10 @@ On a fresh CachyOS install (Hyprland + Noctalia edition):
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
    This installs the pacman packages, sets zsh as login shell, backs up conflicting defaults and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
-3. **Log out and back in**, so zsh and Hyprland's `SSH_AUTH_SOCK` take effect.
+3. **Log out and back in**, so zsh is the login shell. The login manager starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals.
 4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
    ```bash
-   ssh-add -l                # should list "Github - tardis"
+   ssh-add -l                # should list "GitHub (Solarahawk)"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
    ```
 5. **Switch the repo to SSH:**
@@ -83,23 +86,17 @@ On a fresh CachyOS install (Hyprland + Noctalia edition):
 ./install.sh --link-only   # only backups and links (e.g. after adding an app folder)
 ```
 
-Files that would block a link (such as CachyOS's default `~/.config/hypr` and `~/.config/noctalia`) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh` and `~/.local/share/applications` always stay real folders.
+Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh` and `~/.local/share/applications` always stay real folders.
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
 
 ## HDR in games
 
-Hyprland switches the display to HDR when a fullscreen game asks for it (`render:cm_auto_hdr`, on by default). Proton games only ask when they run inside gamescope with HDR on. Steam launch options live in Steam, not in this repo, so set them per game under Properties → General → Launch Options, with **proton-cachyos-slr** under Compatibility:
+Plasma handles HDR itself: turn it on under System Settings → Display & Monitor → High Dynamic Range. Steam launch options live in Steam, not in this repo, so set them per game under Properties → General → Launch Options, with **proton-cachyos-slr** under Compatibility.
 
-```
-gamescope -f -W 3840 -H 2400 --hdr-enabled --hdr-debug-force-support -- env DXVK_HDR=1 %command%
-```
+The per-game setup under Plasma (a gamescope wrapper, gamemode) is still being worked out and will be written up here. Don't copy the old Hyprland launch line from git history as is: its `--hdr-debug-force-support` flag was a workaround for nested gamescope under Hyprland.
 
-- `--hdr-debug-force-support` turns on HDR in gamescope even though nested gamescope doesn't detect it from Hyprland.
-- `env DXVK_HDR=1` is needed because gamescope sets `DXVK_HDR=0` for the game.
-- For heavy games on the Radeon 680M, render at a lower resolution and let gamescope scale it to the panel: add `-w 1920 -h 1200` and set the game to 1920×1200.
-
-Then turn on HDR in the game's own display settings.
+For heavy games on the Radeon 680M, render at a lower resolution and let gamescope scale it to the 3840×2400 panel (for example `-w 1920 -h 1200`, with the game set to 1920×1200).
 
 ## Secrets
 

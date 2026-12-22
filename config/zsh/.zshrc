@@ -32,7 +32,7 @@ eval "$(zoxide init zsh)"
 # =========================================================
 # Homebrew
 # =========================================================
-# Here rather than .zprofile: Linux terminals and Hyprland don't start login
+# Here rather than .zprofile: Linux terminals don't start login
 # shells, so .zprofile wouldn't run. Keep Homebrew's env vars, but move its
 # dirs to the END of PATH so pacman's tools always win.
 typeset -U path fpath  # no duplicates when shells are nested

@@ -1,6 +1,6 @@
 # cachyos-dotfiles
 
-Personal dotfiles for one CachyOS laptop: Hyprland 0.57 (Lua config), Noctalia shell, zsh. Linked with GNU Stow. The goal is that a fresh install can be reproduced from this repo.
+Personal dotfiles for one CachyOS laptop: KDE Plasma 6 on Wayland (the gaming-first desktop, from the CachyOS KDE installer), zsh. Linked with GNU Stow. A Sway work session is planned as phase 2. The Hyprland and Noctalia configs from the previous install sit unlinked in `dormant/`. The goal is that a fresh install can be reproduced from this repo.
 
 [README.md](README.md) has the full layout table, first-time setup and package policy. Read it before touching `install.sh`, packages or the layout, and update it when a change makes it wrong.
 
@@ -10,7 +10,7 @@ Personal dotfiles for one CachyOS laptop: Hyprland 0.57 (Lua config), Noctalia s
 
 - Editing a file here changes the running system immediately. So does switching branches, merging or pulling.
 - Edit the file in the repo, never replace the link in `~/.config` with a real file.
-- After anything that changes `config/hypr` or `config/noctalia`, including git operations, reload both (see Commands). Auto-reload is unreliable.
+- Plasma's own settings (`kdeglobals`, `kwinrc` and the like) aren't tracked. Plasma rewrites those files itself, and the planned Sway session will share `~/.config`, so ask before bringing any of them into the repo.
 - A branch with a different folder layout breaks the links while it's checked out.
 
 ## Commands
@@ -18,12 +18,6 @@ Personal dotfiles for one CachyOS laptop: Hyprland 0.57 (Lua config), Noctalia s
 ```bash
 ./install.sh --dry-run      # preview backups and links; changes nothing
 ./install.sh --link-only    # link a newly added app folder
-
-# Check, then apply
-Hyprland --verify-config -c config/hypr/hyprland.lua
-noctalia config validate
-hyprctl reload && hyprctl configerrors
-noctalia msg config-reload
 
 zsh -n config/zsh/.zshrc config/zsh/*.zsh
 bash -n install.sh
@@ -34,9 +28,9 @@ There is no test suite or CI. Run the checks that match the files you changed. D
 ## Where things go
 
 - **New app config:** move its folder to `config/<app>/`, run `./install.sh --link-only`, add a row to the README table. Only files that can't live in `~/.config` go in `home/`.
-- **Hyprland:** one file per topic in `config/hypr/config/`, loaded by `hyprland.lua`. Shared values (default apps, workspace letters) are globals in `variables.lua`. The `hl.*` API is documented by the stubs in `/usr/share/hypr/stubs/hl.meta.lua`; use it, not the old `hyprland.conf` syntax.
-- **Keybinds:** `binds.lua`. Search it for the key first, since most Super combinations are taken. Super+letter goes to that letter's workspace (H/J/K/L move focus). Left Alt mimics macOS Cmd: add those with `macShortcut()`, which sends Ctrl+Shift instead of Ctrl to terminals.
-- **Noctalia:** `config/noctalia/config.toml`. Changes made in its settings UI go to `~/.local/state/noctalia/settings.toml`, outside the repo; look there if the running shell doesn't match `config.toml`.
+- **Plasma:** configured in System Settings for now, not in the repo. Gaming setup (HDR, gamescope, Steam launch options) is documented in the README's "HDR in games" section.
+- **Sway (phase 2, not installed yet):** its config will go in `config/sway/`.
+- **Dormant configs:** `dormant/hypr` (Hyprland, Lua config) and `dormant/noctalia` aren't installed or linked; don't edit them for current work. To use one again, `git mv` it into `config/` and run `./install.sh --link-only`. Their keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `binds.lua`) is a reference for Sway.
 - **zsh:** environment and PATH in `.zshenv`, everything else in the topic files `.zshrc` sources. Load order matters: zsh-vi-mode resets key bindings, so fzf, atuin and `bindings.zsh` must come after `plugins.zsh`.
 - **Themes:** shared ones live in `config/themes/<theme>/<app>/`; app configs link or point there instead of keeping copies.
 

@@ -1,6 +1,10 @@
 # Packages installed by install.sh (pacman, CachyOS/Arch repos).
 # One per line; '#' starts a comment.
 
+# Desktop: KDE Plasma (Wayland). The CachyOS installer's KDE Plasma edition installs
+# Plasma, its apps and plasma-login-manager; this line records which desktop the repo expects.
+plasma-desktop
+
 # Dotfiles tooling
 git
 stow
@@ -47,6 +51,8 @@ obsidian
 bitwarden
 bitwarden-cli
 
-# Gaming (cachyos-gaming-applications pulls in steam from multilib, enabled by default on CachyOS)
+# Gaming. cachyos-gaming-meta pulls in proton-cachyos-slr, umu-launcher, wine and winetricks;
+# cachyos-gaming-applications adds steam (multilib, enabled by default on CachyOS), gamescope,
+# mangohud, goverlay, heroic-games-launcher, lutris and faugus-launcher. Don't list those separately.
 cachyos-gaming-meta
 cachyos-gaming-applications
