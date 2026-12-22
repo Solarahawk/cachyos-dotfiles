@@ -33,7 +33,7 @@ fi
 unset _lg_theme
 
 # ---------- SSH ----------
-# Bitwarden desktop's SSH agent. Hyprland sets this too; this covers console logins.
+# Bitwarden desktop's SSH agent, for shells. GUI apps started from Plasma don't get it from here.
 export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 
 # ---------- GPG ----------
