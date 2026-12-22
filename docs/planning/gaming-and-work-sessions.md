@@ -1,6 +1,6 @@
 # Gaming and work sessions
 
-Status: planning, nothing installed yet. Written 2026-12-21.
+Status: superseded for gaming by [plasma-gaming-mvp.md](plasma-gaming-mvp.md), written after reinstalling with KDE Plasma. The work-mode notes still apply. Written 2026-12-21.
 
 ## Goal
 
