@@ -39,6 +39,7 @@ There is no test suite or CI. Run the checks that match the files you changed. D
 - **Noctalia:** `config/noctalia/config.toml`. Changes made in its settings UI go to `~/.local/state/noctalia/settings.toml`, outside the repo; look there if the running shell doesn't match `config.toml`.
 - **zsh:** environment and PATH in `.zshenv`, everything else in the topic files `.zshrc` sources. Load order matters: zsh-vi-mode resets key bindings, so fzf, atuin and `bindings.zsh` must come after `plugins.zsh`.
 - **Themes:** shared ones live in `config/themes/<theme>/<app>/`; app configs link or point there instead of keeping copies.
+- **git:** `config/git/config` is the global config, so `git config --global` edits a tracked, public file: never add credentials or credential helpers. Commits are SSH-signed through Bitwarden's agent, which asks the user to approve each signature; a commit waits until they do.
 
 ## Packages
 
