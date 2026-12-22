@@ -22,6 +22,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
 | `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light) |
+| `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so don't keep one |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
@@ -75,6 +76,11 @@ On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it i
    git -C ~/dotfiles remote set-url origin git@github.com:Solarahawk/cachyos-dotfiles.git
    ```
 6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in Bitwarden and already on GitHub).
+   Commits are signed with that key (`config/git/config`), so Bitwarden asks to approve each commit. For GitHub to show them as Verified, the key must also be added as a *signing* key (once per GitHub account, not per install):
+   ```bash
+   gh auth refresh -s admin:ssh_signing_key
+   gh ssh-key add ~/.ssh/github-solarahawk.pub --type signing --title "Github - tardis (signing)"
+   ```
 7. **Bitwarden CLI:** `bw login` (once). Then `load-tokens` in any shell that needs API tokens.
 8. **Optional:** `volta install node` if you need Node.js.
 
