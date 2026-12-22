@@ -27,7 +27,7 @@ target_rel() { local sub="$1" rel="$2"; echo "${sub:+$sub/}$rel"; }
 # Move files that would block stow (real files where the repo wants a link) into
 # a timestamped backup folder, keeping their paths. Then remove directories left
 # empty, so stow can link whole folders (apps that rewrite their config by
-# replacing the file, like Noctalia's settings, then still write into the repo).
+# replacing the file, then still write into the repo).
 backup_conflicts() {
   local dry="${1:-}" backup root pkg sub rel trel src tgt moved=0
   backup="$TARGET/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
