@@ -64,10 +64,10 @@ On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it i
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
    This installs the pacman packages, sets zsh as login shell, backs up conflicting defaults and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
-3. **Log out and back in**, so zsh is the login shell and its `SSH_AUTH_SOCK` (Bitwarden's agent) is set in terminals.
+3. **Log out and back in**, so zsh is the login shell. The login manager starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals.
 4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
    ```bash
-   ssh-add -l                # should list "Github - tardis"
+   ssh-add -l                # should list "GitHub (Solarahawk)"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
    ```
 5. **Switch the repo to SSH:**

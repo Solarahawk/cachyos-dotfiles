@@ -33,7 +33,8 @@ fi
 unset _lg_theme
 
 # ---------- SSH ----------
-# Bitwarden desktop's SSH agent, for shells. GUI apps started from Plasma don't get it from here.
+# Bitwarden desktop's SSH agent. Also reaches GUI apps: the display manager starts the
+# session through a zsh login shell, so Plasma and the systemd user manager inherit it.
 export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 
 # ---------- GPG ----------
