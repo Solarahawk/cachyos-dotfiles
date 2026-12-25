@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Record heat and power readings once a second, to find out why the laptop
+# loses power. Every line is forced to disk, so the log survives a sudden cut.
+#
+#   power-log              record until Ctrl+C
+#   power-log --last [N]   show the last N readings (default 20) of the newest log
+#
+# Logs are CSV files in ~/.local/state/power-log, about 300 KB per hour.
+set -euo pipefail
+
+dir=${XDG_STATE_HOME:-$HOME/.local/state}/power-log
+
+usage() {
+  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+  exit "${1:-0}"
+}
+
+case ${1:-} in
+  '') ;;
+  --last)
+    n=${2:-20}
+    [[ $n =~ ^[0-9]+$ ]] || { echo "power-log: --last wants a number, got '$n'" >&2; exit 2; }
+    logs=("$dir"/*.csv)
+    [[ -e ${logs[-1]} ]] || { echo "power-log: no logs in $dir" >&2; exit 1; }
+    echo "${logs[-1]}"
+    { head -n 1 "${logs[-1]}"; tail -n +2 "${logs[-1]}" | tail -n "$n"; } | column -t -s,
+    exit ;;
+  -h | --help) usage ;;
+  *) usage 2 >&2 ;;
+esac
+
+# hwmon numbers can change between boots, so find each sensor by name.
+cpu='' gpu='' nvme='' acpi='' ac='' bat=''
+for h in /sys/class/hwmon/hwmon*; do
+  read -r name <"$h/name" || continue
+  case $name in
+    k10temp) cpu=$h ;;
+    amdgpu) gpu=$h ;;
+    nvme) nvme=$h ;;
+    acpitz) acpi=$h ;;
+  esac
+done
+for p in /sys/class/power_supply/*; do
+  read -r type <"$p/type" || continue
+  case $type in
+    Mains) ac=$p ;;
+    Battery) bat=$p ;;
+  esac
+done
+[[ -n $cpu && -n $gpu ]] || { echo "power-log: CPU or GPU sensor not found" >&2; exit 1; }
+
+# get FILE: put the file's first line in $val, or nothing if it can't be read.
+get() { val=''; { read -r val <"$1"; } 2>/dev/null || true; }
+# scaled FILE DIVISOR: the same, divided and with one decimal.
+scaled() {
+  get "$1"
+  [[ $val =~ ^-?[0-9]+$ ]] || { val=''; return 0; }
+  local t=$((val * 10 / $2)) sign=''
+  if ((t < 0)); then sign=- t=$((-t)); fi
+  val=$sign$((t / 10)).$((t % 10))
+}
+
+mkdir -p "$dir"
+printf -v log '%s/%(%Y-%m-%d_%H-%M-%S)T.csv' "$dir" -1
+echo 'time,cpu_C,gpu_C,board_C,ssd_C,gpu_chip_W,gpu_MHz,gpu_busy_%,gpu_level,ac_online,bat_status,bat_%,bat_V,bat_A' >"$log"
+sync "$log" "$dir"
+
+echo "Recording to $log (Ctrl+C to stop)"
+trap 'echo; echo "Saved $log"; exit 0' INT TERM
+
+while :; do
+  printf -v row '%(%F %T)T' -1
+  scaled "$cpu/temp1_input" 1000; row+=,$val
+  scaled "$gpu/temp1_input" 1000; row+=,$val
+  scaled "$acpi/temp1_input" 1000; row+=,$val
+  scaled "$nvme/temp1_input" 1000; row+=,$val
+  scaled "$gpu/power1_input" 1000000; row+=,$val
+  scaled "$gpu/freq1_input" 1000000; row+=,${val%.*}
+  get "$gpu/device/gpu_busy_percent"; row+=,$val
+  get "$gpu/device/power_dpm_force_performance_level"; row+=,$val
+  get "$ac/online"; row+=,$val
+  get "$bat/status"; row+=,$val
+  get "$bat/capacity"; row+=,$val
+  scaled "$bat/voltage_now" 1000000; row+=,$val
+  scaled "$bat/current_now" 1000000; row+=,$val
+  echo "$row" >>"$log"
+  sync -d "$log"
+  sleep 1
+done

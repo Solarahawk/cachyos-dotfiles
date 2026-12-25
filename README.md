@@ -2,7 +2,7 @@
 
 Dotfiles for CachyOS with KDE Plasma, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-- **Now:** KDE Plasma 6 on Wayland, the gaming-first desktop, installed by the CachyOS installer (KDE Plasma edition, `plasma-login-manager`). Plasma's own settings are made in System Settings and aren't tracked here yet.
+- **Now:** KDE Plasma 6 on Wayland, the gaming-first desktop, installed by the CachyOS installer (KDE Plasma edition, `plasma-login-manager`). Plasma's own settings are made in System Settings and aren't tracked here, except the display setup (`kwinoutputconfig.json`).
 - **Planned (phase 2):** a Sway session for work, with its config in `config/sway/`.
 - **Previous install:** the Hyprland and Noctalia configs are kept, unlinked, in `dormant/`.
 
@@ -10,7 +10,7 @@ Dotfiles for CachyOS with KDE Plasma, managed with [GNU Stow](https://www.gnu.or
 
 Two folders are linked with stow. Each one mirrors the folder it's linked into:
 
-- **`config/` → `~/.config`**: each folder inside is that app's `~/.config/<app>` folder, linked as a whole.
+- **`config/` → `~/.config`**: each folder inside is that app's `~/.config/<app>` folder, linked as a whole. Apps that keep a single file directly in `~/.config` get that file linked instead.
 - **`home/` → `~`**: the few files that live outside `~/.config`.
 
 Other folders in `~/.config` are left alone; only what's in the repo is linked. To track another app, move its folder into `config/` and run `./install.sh --link-only`.
@@ -26,14 +26,18 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
-| `home/.local/share/applications/steam.desktop` | same path under `~` | Steam launcher with `GDK_SCALE=2` for the 2x HiDPI screen |
+| `config/kwinoutputconfig.json` | `~/.config/kwinoutputconfig.json` | Plasma's display setup: 1920×1200, scale 1, HDR off, which games need on this laptop (see Gaming). KWin saves through the link, so changes made in System Settings land in the repo. It also stores screen brightness, so expect it to show as modified; commit only deliberate changes |
+| `config/gamemode.ini` | `~/.config/gamemode.ini` | gamemode while a game runs: higher priority, GPU clocks and CPU governor left on automatic (see Gaming) |
+| `home/.local/bin/game` | `~/.local/bin/game` | Game launcher used in Steam launch options (see Gaming) |
+| `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
 
 Also:
 
 - `packages.txt`: pacman packages to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
-- `install.sh`: installs packages, sets zsh as login shell, links `config/` and `home/`, runs `brew bundle`
-- `docs/planning/`: notes on planned changes, not yet applied
+- `install.sh`: installs packages, sets zsh as login shell, adds you to the `gamemode` group, stops the Steam session from taking over autologin, links `config/` and `home/`, runs `brew bundle`
+- `docs/laptop-gaming.md`: what we learned about gaming on this laptop, including its overheating fault
+- `docs/planning/`: plans and test logs
 - `dormant/`: configs for apps that aren't installed now, kept for later and **not linked**: `dormant/hypr/` (Hyprland, Lua config) and `dormant/noctalia/` (Noctalia shell) from the previous install. To use one again, `git mv dormant/<app> config/<app>` and run `./install.sh --link-only`.
 
 ## Package sources
@@ -64,7 +68,7 @@ On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it i
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the pacman packages, sets zsh as login shell, backs up conflicting defaults and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
+   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
 3. **Log out and back in**, so zsh is the login shell. The login manager starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals.
 4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
    ```bash
@@ -92,17 +96,48 @@ On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it i
 ./install.sh --link-only   # only backups and links (e.g. after adding an app folder)
 ```
 
-Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh` and `~/.local/share/applications` always stay real folders.
+Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders.
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
 
-## HDR in games
+## Gaming
 
-Plasma handles HDR itself: turn it on under System Settings → Display & Monitor → High Dynamic Range. Steam launch options live in Steam, not in this repo, so set them per game under Properties → General → Launch Options, with **proton-cachyos-slr** under Compatibility.
+**Start with [docs/laptop-gaming.md](docs/laptop-gaming.md):** what works on this laptop, its overheating fault, display settings and the BIOS update. The original plan and full test log are in [docs/planning/plasma-gaming-mvp.md](docs/planning/plasma-gaming-mvp.md).
 
-The per-game setup under Plasma (a gamescope wrapper, gamemode) is still being worked out and will be written up here. Don't copy the old Hyprland launch line from git history as is: its `--hdr-debug-force-support` flag was a workaround for nested gamescope under Hyprland.
+**Display:** play at 1920×1200, scale 1, with HDR off. At 3840×2400, the desktop alone nearly fills the GPU's 512 MiB of video memory and games crash. `config/kwinoutputconfig.json` holds this setup, so it comes back with the links. The commands to switch back and forth are in the doc above.
 
-For heavy games on the Radeon 680M, render at a lower resolution and let gamescope scale it to the 3840×2400 panel (for example `-w 1920 -h 1200`, with the game set to 1920×1200).
+**Steam:** in each game's Properties, set Compatibility to **proton-cachyos-slr** and General → Launch Options to:
+
+```
+~/.local/bin/game %command%
+```
+
+That runs the game in gamescope at 1920×1200 (scaled exactly 2× if the panel is at 3840×2400), with HDR if the desktop has it on, the MangoHud overlay and gamemode, while holding the performance power profile. It also resets the game to normal CPU and I/O priority: CachyOS's ananicy-cpp runs Steam at nice 16 with idle I/O, and games without an ananicy rule inherit that. Options go before `%command%`:
+
+| Option | Effect |
+|---|---|
+| `--native` | No gamescope: Proton's Wayland driver (`PROTON_ENABLE_WAYLAND=1`) and KWin's own HDR. Try this when gamescope has mouse, overlay or controller problems |
+| `--fps 30` | Cap the frame rate. Keeps pacing even on this 60 Hz screen with no VRR |
+| `--size 1280x800` | Render size in gamescope mode. Sizes that divide the panel evenly scale by whole pixels; others scale with FSR |
+| `--grab-cursor` | Keep the mouse locked inside gamescope, for games whose camera spins or escapes the window |
+
+If you try HDR, turn it on in Plasma and then in the game's own settings. proton-cachyos turns DXVK's HDR on by itself; there's no `PROTON_ENABLE_HDR` to set. Don't copy the old Hyprland launch line from git history: its `--hdr-debug-force-support` was a workaround for nested gamescope under Hyprland.
+
+**Heat cutoff:** `game` force-closes the game if the CPU or GPU reaches 98 °C and shows a notification, because this laptop cuts its own power at around 120 °C. Unsaved progress is lost. `journalctl -t game-heat-guard` lists past cutoffs.
+
+**Sudden power-offs:** run `power-log` in a terminal before starting the game. It saves temperature, GPU and battery readings to `~/.local/state/power-log/` every second, forcing each line to disk so the log survives the cut. After restarting, `power-log --last` shows the final readings.
+
+**CPU scheduler:** `scx_lavd`, started by `scx_loader`. Its config lives in `/etc`, which stow can't link, so write it once per install:
+
+```bash
+sudo tee /etc/scx_loader.toml >/dev/null <<'EOF'
+default_sched = "scx_lavd"
+default_mode = "Auto"
+EOF
+sudo systemctl enable --now scx_loader.service
+```
+
+`Auto` lets lavd balance speed and battery by itself. Check it's running with `scxctl get`.
 
 ## Secrets
 

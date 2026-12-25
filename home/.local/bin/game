@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Start a game the way this laptop runs best. Use it as a Steam launch option:
+#
+#   ~/.local/bin/game %command%                  gamescope: render 1920x1200, scale 2x, HDR
+#   ~/.local/bin/game --native %command%         Proton's Wayland driver and KWin's HDR, no gamescope
+#   ~/.local/bin/game --fps 30 %command%         cap the frame rate (either mode)
+#   ~/.local/bin/game --size 1280x800 %command%  render size in gamescope mode
+#   ~/.local/bin/game --grab-cursor %command%    keep the mouse inside gamescope
+#
+# In the gamescope session it only adds priority, power profile and gamemode,
+# since that session already runs every game in gamescope.
+#
+# In every mode the game is force-closed if the CPU or GPU reaches 98 C, before
+# the laptop overheats and cuts its own power. Unsaved progress is lost.
+#
+# Plan and per-game results: docs/planning/plasma-gaming-mvp.md
+set -euo pipefail
+
+# The panel's current mode, so gamescope matches it even when the panel has been
+# switched to a lower resolution. A render size that divides it evenly is scaled
+# by whole pixels, which stays sharp; any other size is scaled to fit with FSR.
+panel_w=3840 panel_h=2400
+if mode_size=$(kscreen-doctor -j 2>/dev/null | jq -er '.outputs[] | select(.enabled) | .currentModeId as $m
+     | .modes[] | select(.id == $m) | "\(.size.width) \(.size.height)"' 2>/dev/null | head -1) && [[ -n $mode_size ]]; then
+  read -r panel_w panel_h <<<"$mode_size"
+fi
+
+size=1920x1200 fps=0 mode=gamescope grab=0
+
+usage() {
+  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+  exit "${1:-0}"
+}
+
+while (($#)); do
+  case $1 in
+    --native) mode=native ;;
+    --fps) fps=${2:?--fps needs a number}; shift ;;
+    --size) size=${2:?--size needs WIDTHxHEIGHT}; shift ;;
+    --grab-cursor) grab=1 ;;
+    -h | --help) usage ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+  shift
+done
+(($#)) || usage 1
+
+[[ $fps =~ ^[0-9]+$ ]] || { echo "game: --fps wants a number, got '$fps'" >&2; exit 2; }
+[[ $size =~ ^([0-9]+)x([0-9]+)$ ]] || { echo "game: --size wants WIDTHxHEIGHT, got '$size'" >&2; exit 2; }
+w=${BASH_REMATCH[1]} h=${BASH_REMATCH[2]}
+
+# Undo the low priority inherited from Steam. CachyOS's ananicy-cpp runs the
+# Steam client at nice 16 with idle I/O, and every game it starts inherits that
+# unless ananicy has a rule for the game's .exe. Back to normal here; gamemode
+# raises the game further. Needs RLIMIT_NICE (the audio and gamemode groups).
+renice -n 0 -p $$ >/dev/null 2>&1 || echo "game: couldn't reset priority (still nice $(ps -o ni= -p $$))" >&2
+ionice -c 2 -n 4 -p $$ 2>/dev/null || true
+
+# Hold the performance power profile while the game runs. power-profiles-daemon
+# restores the previous profile when the game exits, even if it crashes.
+run=()
+if command -v powerprofilesctl >/dev/null; then
+  run=(powerprofilesctl launch --profile performance --reason game --appid game --)
+fi
+# gamemode: process priority (config/gamemode.ini).
+if command -v gamemoderun >/dev/null; then run+=(gamemoderun); fi
+
+# Heat guard. The chip normally throttles at about 95 C; past that, the hardware
+# cuts the power at around 120 C, and it has climbed 3 C a second on the way.
+# GAME_MAX_TEMP (in C) is only for testing the guard with a low limit.
+max_temp=${GAME_MAX_TEMP:-98}
+[[ $max_temp =~ ^[0-9]+$ ]] || { echo "game: GAME_MAX_TEMP wants a number, got '$max_temp'" >&2; exit 2; }
+
+# Print the PIDs of everything this game started: descendants of PID $1, plus any
+# process carrying our GAME_GUARD marker, because Wine detaches its processes.
+# PID $2 is the guard, which must not kill itself or its own helpers.
+game_pids() {
+  local marked
+  marked=$(grep -lszxF "GAME_GUARD=$1" /proc/[0-9]*/environ 2>/dev/null | cut -d/ -f3 | tr '\n' ' ') || true
+  ps -eo pid=,ppid= | awk -v root="$1" -v guard="$2" -v marked="$marked" '
+    { parent[$1] = $2 }
+    END {
+      n = split(marked, m, " ")
+      for (i = 1; i <= n; i++) if (m[i] in parent) hit[m[i]]
+      for (p in parent) {
+        for (q = p; q in parent && q > 1; q = parent[q]) {
+          if (q == guard) { delete hit[p]; break }
+          if (q == root) { hit[p]; break }
+        }
+      }
+      for (p in hit) print p
+    }'
+}
+
+# Watch the temperatures until PID $1 exits, and kill the game if it gets too hot.
+heat_guard() {
+  local game=$1 guard=$BASHPID sensor temp pids msg
+  shift
+  while kill -0 "$game" 2>/dev/null; do
+    for sensor; do
+      temp=0
+      read -r temp <"$sensor" || continue
+      ((temp >= max_temp * 1000)) || continue
+      # More than one pass, to catch processes started while the first one ran.
+      for _ in 1 2 3; do
+        pids=$(game_pids "$game" "$guard")
+        [[ -n $pids ]] || break
+        # shellcheck disable=SC2086
+        kill -KILL $pids 2>/dev/null || true
+        sleep 0.2
+      done
+      msg="The chip reached $((temp / 1000)) °C (limit $max_temp °C), so the game was closed to stop the laptop from cutting its own power."
+      echo "$msg" | systemd-cat -t game-heat-guard -p warning || true
+      notify-send -u critical -a game "Game closed: too hot" "$msg" || true
+      return
+    done
+    sleep 0.5
+  done
+}
+
+sensors=()
+for hwmon in /sys/class/hwmon/hwmon*; do
+  case $(<"$hwmon/name") in
+    k10temp | amdgpu) sensors+=("$hwmon/temp1_input") ;;
+  esac
+done
+# Without a sensor there's no protection, so don't start the game at all.
+((${#sensors[@]})) || { echo "game: no CPU or GPU temperature sensor found, not starting" >&2; exit 1; }
+
+# exec below keeps this PID, so the guard can follow the game by it.
+(set +e; heat_guard $$ "${sensors[@]}") </dev/null >/dev/null 2>&1 &
+export GAME_GUARD=$$
+
+# Inside the gamescope session (Steam Big Picture), gamescope already owns the
+# screen, and Steam's quick access menu sets the frame limit, scaling and overlay.
+# So start the game directly: --native, --fps, --size and --grab-cursor don't apply.
+if [[ ${XDG_CURRENT_DESKTOP:-} == gamescope || -n ${GAMESCOPE_WAYLAND_DISPLAY:-} ]]; then
+  exec "${run[@]}" "$@"
+fi
+
+if [[ $mode == native ]]; then
+  export PROTON_ENABLE_WAYLAND=1 MANGOHUD=1
+  if ((fps)); then
+    export MANGOHUD_CONFIG="fps_limit=$fps${MANGOHUD_CONFIG:+,$MANGOHUD_CONFIG}"
+  fi
+  exec "${run[@]}" "$@"
+fi
+
+if ((panel_w % w == 0 && panel_h % h == 0)); then
+  scale=(-S integer)
+else
+  scale=(-S fit -F fsr)
+fi
+
+args=(-w "$w" -h "$h" -W "$panel_w" -H "$panel_h" "${scale[@]}" -f --hdr-enabled --mangoapp)
+if ((fps)); then args+=(--framerate-limit "$fps"); fi
+if ((grab)); then args+=(--force-grab-cursor); fi
+
+exec "${run[@]}" gamescope "${args[@]}" -- "$@"
