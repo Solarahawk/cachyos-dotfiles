@@ -56,3 +56,10 @@ bitwarden-cli
 # mangohud, goverlay, heroic-games-launcher, lutris and faugus-launcher. Don't list those separately.
 cachyos-gaming-meta
 cachyos-gaming-applications
+# gamemode: process priority while ~/.local/bin/game runs a game (config/gamemode.ini).
+gamemode
+lib32-gamemode
+# gamescope-session-cachyos: SteamOS-style "Gamescope" session at the login screen (Steam Big Picture, no desktop).
+gamescope-session-cachyos
+# jq: ~/.local/bin/game reads the panel's current mode from kscreen-doctor's JSON.
+jq

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Reapply these dotfiles on a CachyOS install.
-#   ./install.sh              install packages, set zsh as login shell, back up conflicting files, link everything
-#   ./install.sh --link-only  only back up conflicting files and link (no packages, no chsh)
+#   ./install.sh              install packages, set zsh as login shell, join the gamemode group, mask the Steam session's autologin, back up conflicting files, link everything
+#   ./install.sh --link-only  only back up conflicting files and link (no packages, chsh or groups)
 #   ./install.sh --dry-run    show what would be backed up and linked, change nothing
 # DOTFILES_TARGET overrides the home directory to link into (default: $HOME), e.g. for testing.
 set -euo pipefail
@@ -19,7 +19,8 @@ ROOTS=("config:.config" "home:")
 #   .config                    holds many other apps' folders
 #   .ssh                       private (700) and holds known_hosts
 #   .local/share/applications  apps (Steam games, etc.) write their own launchers here
-KEEP_REAL=(.config .ssh .local .local/share .local/share/applications)
+#   .local/bin                 other tools (pipx, uv, etc.) install their commands here
+KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications)
 
 # Path under home for a path inside a root ("" means home itself)
 target_rel() { local sub="$1" rel="$2"; echo "${sub:+$sub/}$rel"; }
@@ -133,6 +134,19 @@ echo "==> Setting zsh as login shell"
 if [[ "$(getent passwd "$USER" | cut -d: -f7)" != */zsh ]]; then
   chsh -s /usr/bin/zsh "$USER"
 fi
+
+echo "==> Adding $USER to the gamemode group"
+# gamemode's limits and polkit rule only let this group raise a game's priority
+# and change system settings without a password prompt. Takes effect at the next login.
+if ! id -nG "$USER" | grep -qw gamemode; then
+  sudo usermod -aG gamemode "$USER"
+fi
+
+echo "==> Keeping the login screen's session choice"
+# gamescope-session-cachyos enables a service in every graphical session that
+# points the login manager's autologin at the Steam session (SteamOS behaviour).
+# Sessions here are picked at the login screen, so mask it.
+systemctl --user mask cachyos-gamescope-autologin.service
 
 echo "==> Creating XDG state/cache dirs used by zsh"
 mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
