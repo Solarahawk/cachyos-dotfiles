@@ -1,9 +1,25 @@
 # Packages installed by install.sh (pacman, CachyOS/Arch repos).
 # One per line; '#' starts a comment.
 
-# Desktop: MangoWM + Noctalia (Wayland). The CachyOS installer's Mango option installs
-# them, SDDM and their apps; this line records which desktop the repo expects.
-cachyos-mango-noctalia
+# Desktop: MangoWM + DMS (Wayland). DMS is Dux Modular Shell, formerly DankMaterialShell:
+# bar, launcher, notifications, lock screen. The CachyOS installer's Mango option installs
+# cachyos-mango-noctalia (Noctalia) instead; README "Switching from Noctalia" removes it.
+# The rest is what that meta package brought that this desktop still uses.
+mangowm
+dux-shell
+wlr-randr
+wl-clipboard
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+gnome-keyring
+dolphin
+breeze
+qt6ct
+adw-gtk-theme
+capitaine-cursors
+cachyos-alacritty-config
+noto-fonts
+noto-fonts-emoji
 
 # Dotfiles tooling
 git
@@ -61,5 +77,5 @@ gamemode
 lib32-gamemode
 # gamescope-session-cachyos: SteamOS-style "Gamescope" session at the login screen (Steam Big Picture, no desktop).
 gamescope-session-cachyos
-# jq: ~/.local/bin/game reads the panel's current mode from wlr-randr's JSON (wlr-randr comes with cachyos-mango-noctalia).
+# jq: ~/.local/bin/game reads the panel's current mode from wlr-randr's JSON (wlr-randr is listed under Desktop).
 jq

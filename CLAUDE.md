@@ -1,6 +1,6 @@
 # cachyos-dotfiles
 
-Personal dotfiles for one CachyOS laptop (Acer Swift Edge 16, 3840×2400 panel): MangoWM on Wayland with the Noctalia shell (from the CachyOS installer's Mango option, SDDM login), one desktop for everyday use, work and gaming; zsh. Linked with GNU Stow. The previous install was KDE Plasma; the Hyprland and Noctalia configs from the one before sit unlinked in `dormant/`. The goal is that a fresh install can be reproduced from this repo.
+Personal dotfiles for one CachyOS laptop (Acer Swift Edge 16, 3840×2400 panel): MangoWM on Wayland (from the CachyOS installer's Mango option, SDDM login) with the DMS shell (Dux Modular Shell, formerly DankMaterialShell; package `dux-shell`, command `dms`) in place of the installer's Noctalia, one desktop for everyday use, work and gaming; zsh. Linked with GNU Stow. The previous install was KDE Plasma; the Hyprland and Noctalia configs from the one before sit unlinked in `dormant/`. The goal is that a fresh install can be reproduced from this repo.
 
 [README.md](README.md) has the full layout table, first-time setup and package policy. Read it before touching `install.sh`, packages or the layout, and update it when a change makes it wrong.
 
@@ -11,7 +11,7 @@ Personal dotfiles for one CachyOS laptop (Acer Swift Edge 16, 3840×2400 panel):
 - Editing a file here changes the running system immediately. So does switching branches, merging or pulling.
 - Edit the file in the repo, never replace the link in `~/.config` with a real file.
 - MangoWM reads `config/mango/` live: Super+R (or `mmsg dispatch reload_config`) applies an edit, monitor rules included. A bad edit can break key bindings or the display, so change one file at a time and never break the Super+R binding itself.
-- Other apps CachyOS set up (Noctalia, kitty, qt6ct, gtk, `kdeglobals` for Dolphin) aren't tracked yet; some rewrite their own files, so ask before bringing one into the repo. `config/kwinoutputconfig.json` is left from Plasma and unused.
+- DMS and other apps CachyOS set up (kitty, qt6ct, gtk, `kdeglobals` for Dolphin) aren't tracked yet; some rewrite their own files, so ask before bringing one into the repo. `config/kwinoutputconfig.json` is left from Plasma and unused.
 - A branch with a different folder layout breaks the links while it's checked out.
 
 ## Commands
@@ -29,7 +29,7 @@ There is no test suite or CI. Run the checks that match the files you changed. D
 ## Where things go
 
 - **New app config:** move its folder to `config/<app>/`, run `./install.sh --link-only`, add a row to the README table. Only files that can't live in `~/.config` go in `home/`.
-- **MangoWM:** `config/mango/config.conf` only sources the topic files in `config/mango/cfg/` (monitors, keybinds, appearance, layout, input, env, autostart, rules, misc); put each setting in its topic file. Display scale lives in `cfg/monitors.conf` (scale 2). Check option names against the [MangoWM docs](https://mangowm.github.io/docs/wm/) rather than memory; the README's MangoWM section lists the files. CachyOS's untouched defaults are in `/etc/skel/.config/mango` for comparison.
+- **MangoWM:** `config/mango/config.conf` only sources the topic files in `config/mango/cfg/` (monitors, keybinds, appearance, layout, input, env, autostart, rules, misc); put each setting in its topic file. Display scale lives in `cfg/monitors.conf` (scale 2). DMS panels are bound through `dms ipc call …` in `cfg/keybinds.conf`; never run `dms setup` (it rewrites `config.conf`), and don't source DMS's `dms/*.conf` fragments. `mango -c config/mango/config.conf -p` checks the config (it prints errors but always exits 0). Check option names against the [MangoWM docs](https://mangowm.github.io/docs/wm/) rather than memory; the README's MangoWM section lists the files. CachyOS's untouched defaults are in `/etc/skel/.config/mango` for comparison.
 - **Gaming:** games start through `home/.local/bin/game` (gamescope or Proton's Wayland driver, power profile, gamemode); tune that script rather than per-game Steam launch options. `config/gamemode.ini` holds gamemode's settings. The README's Gaming section is the how-to, `docs/laptop-gaming.md` holds the lessons learned (overheating fault, display settings, BIOS update; read it before gaming work), and `docs/planning/plasma-gaming-mvp.md` records the plan and per-game results, all tested under Plasma. The launcher reads the panel mode with `wlr-randr --json`.
 - **Dormant configs:** `dormant/hypr` (Hyprland, Lua config) and `dormant/noctalia` (an older Noctalia version's config) aren't installed or linked; don't edit them for current work. To use one again, `git mv` it into `config/` and run `./install.sh --link-only`. Their keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the reference for MangoWM's bindings.
 - **zsh:** environment and PATH in `.zshenv`, everything else in the topic files `.zshrc` sources. Load order matters: zsh-vi-mode resets key bindings, so fzf, atuin and `bindings.zsh` must come after `plugins.zsh`.
