@@ -61,5 +61,5 @@ gamemode
 lib32-gamemode
 # gamescope-session-cachyos: SteamOS-style "Gamescope" session at the login screen (Steam Big Picture, no desktop).
 gamescope-session-cachyos
-# jq: ~/.local/bin/game reads the panel's current mode from kscreen-doctor's JSON.
+# jq: ~/.local/bin/game reads the panel's current mode from wlr-randr's JSON (wlr-randr comes with cachyos-mango-noctalia).
 jq

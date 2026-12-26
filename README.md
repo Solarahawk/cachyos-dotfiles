@@ -132,7 +132,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 
 That runs the game in gamescope at 1920×1200, scaled exactly 2× to the panel's 3840×2400, with HDR if the desktop has it on, the MangoHud overlay and gamemode, while holding the performance power profile. It also resets the game to normal CPU and I/O priority: CachyOS's ananicy-cpp runs Steam at nice 16 with idle I/O, and games without an ananicy rule inherit that. Options go before `%command%`.
 
-**Not yet adapted to MangoWM:** the launcher reads the panel's current mode with `kscreen-doctor`, which only exists under Plasma. Under MangoWM it always assumes 3840×2400, so it outputs at the wrong size if the panel has been switched to 1920×1200.
+**Panel mode:** the launcher reads the panel's current mode with `wlr-randr --json` and sizes gamescope's output to it, so switch the panel to 1920×1200 before starting a game and gamescope follows. A 1920×1200 game on a 1920×1200 panel is shown 1:1; a render size that doesn't divide the panel evenly is scaled with FSR. If the lookup fails it assumes 3840×2400.
 
 | Option | Effect |
 |---|---|

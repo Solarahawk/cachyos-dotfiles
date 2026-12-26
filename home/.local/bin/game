@@ -2,7 +2,7 @@
 # Start a game the way this laptop runs best. Use it as a Steam launch option:
 #
 #   ~/.local/bin/game %command%                  gamescope: render 1920x1200, scale 2x, HDR
-#   ~/.local/bin/game --native %command%         Proton's Wayland driver and KWin's HDR, no gamescope
+#   ~/.local/bin/game --native %command%         Proton's Wayland driver, no gamescope
 #   ~/.local/bin/game --fps 30 %command%         cap the frame rate (either mode)
 #   ~/.local/bin/game --size 1280x800 %command%  render size in gamescope mode
 #   ~/.local/bin/game --grab-cursor %command%    keep the mouse inside gamescope
@@ -19,9 +19,14 @@ set -euo pipefail
 # The panel's current mode, so gamescope matches it even when the panel has been
 # switched to a lower resolution. A render size that divides it evenly is scaled
 # by whole pixels, which stays sharp; any other size is scaled to fit with FSR.
+# wlr-randr gives the physical mode (mmsg's monitor size is after scaling). The
+# laptop panel (eDP) wins over an external screen; without an answer, assume
+# the panel's full 3840x2400.
 panel_w=3840 panel_h=2400
-if mode_size=$(kscreen-doctor -j 2>/dev/null | jq -er '.outputs[] | select(.enabled) | .currentModeId as $m
-     | .modes[] | select(.id == $m) | "\(.size.width) \(.size.height)"' 2>/dev/null | head -1) && [[ -n $mode_size ]]; then
+if mode_size=$(wlr-randr --json 2>/dev/null | jq -er '[.[] | select(.enabled)]
+     | (map(select(.name | startswith("eDP"))) + .)[0]
+     | .modes[] | select(.current) | "\(.width) \(.height)"' 2>/dev/null | head -1) &&
+  [[ $mode_size =~ ^[0-9]+\ [0-9]+$ ]]; then
   read -r panel_w panel_h <<<"$mode_size"
 fi
 
