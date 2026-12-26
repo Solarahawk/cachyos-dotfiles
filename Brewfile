@@ -5,5 +5,3 @@
 #
 # brew "some-tool"
 
-# Node.js toolchain manager (zsh .zshenv/.zshrc add ~/.volta/bin to PATH)
-brew "volta"

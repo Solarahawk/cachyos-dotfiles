@@ -41,9 +41,5 @@ export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 #export GPG_TTY=$(tty)
 
 # ---------- PATH ----------
-# Volta (Node.js toolchain manager, installed with Homebrew)
-export VOLTA_HOME="$HOME/.volta"
-
-# Personal binaries/scripts, then Volta's shims
+# Personal binaries/scripts
 export PATH="$HOME/.local/bin:$PATH"
-export PATH="$VOLTA_HOME/bin:$PATH"

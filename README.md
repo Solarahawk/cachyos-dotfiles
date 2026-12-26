@@ -89,7 +89,6 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
    gh ssh-key add ~/.ssh/github-solarahawk.pub --type signing --title "Github - tardis (signing)"
    ```
 7. **Bitwarden CLI:** `bw login` (once). Then `load-tokens` in any shell that needs API tokens.
-8. **Optional:** `volta install node` if you need Node.js.
 
 ## Usage
 
