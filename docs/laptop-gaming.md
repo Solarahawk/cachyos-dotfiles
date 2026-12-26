@@ -76,7 +76,7 @@ Video memory used by the Plasma desktop, before a game starts (MangoWM's use has
   wlr-randr --output eDP-1 --mode 1920x1200@60Hz --scale 1
   ```
 
-- **Switch back for desktop use** (the setting in `config/mango/cfg/monitors.conf`):
+- **Switch back for desktop use** (the setting in `config/mango/dms/outputs.conf`, from DMS's Displays page):
 
   ```bash
   wlr-randr --output eDP-1 --mode 3840x2400@60Hz --scale 2

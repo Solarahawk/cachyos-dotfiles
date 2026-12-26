@@ -25,8 +25,9 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
-| `config/kwinoutputconfig.json` | `~/.config/kwinoutputconfig.json` | Left from the Plasma install: Plasma's display setup (1920×1200, scale 1, HDR off). Unused under MangoWM, which sets the display in `config/mango/cfg/monitors.conf` |
-| `config/mango/` | `~/.config/mango/` | MangoWM compositor (see MangoWM), starting from the CachyOS defaults; `config.conf` sources the topic files in `cfg/` |
+| `config/kwinoutputconfig.json` | `~/.config/kwinoutputconfig.json` | Left from the Plasma install: Plasma's display setup (1920×1200, scale 1, HDR off). Unused under MangoWM, which sets the display in `config/mango/dms/outputs.conf` |
+| `config/mango/` | `~/.config/mango/` | MangoWM compositor (see MangoWM), starting from the CachyOS defaults; `config.conf` sources the topic files in `cfg/`, then the files DMS writes in `dms/` |
+| `config/dms/` | `~/.config/dms/` | DMS shell settings, written by its Settings app (Super+,): bar and its widgets, dock, theme, radius and motion, idle and suspend timeouts, launcher plugin triggers. The whole folder is linked because DMS saves `settings.json` by replacing it; its first-launch markers are git-ignored. Wallpaper and launcher history stay in `~/.local/state/dms/session.json`, untracked |
 | `config/gamemode.ini` | `~/.config/gamemode.ini` | gamemode while a game runs: higher priority, GPU clocks and CPU governor left on automatic (see Gaming) |
 | `home/.local/bin/game` | `~/.local/bin/game` | Game launcher used in Steam launch options (see Gaming) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
@@ -104,22 +105,25 @@ To bring an existing app config into the repo instead of replacing it, move its 
 
 ## MangoWM
 
-`config/mango/config.conf` only sources the topic files in `config/mango/cfg/`; edit those. They started as CachyOS's defaults (from `cachyos-mango-noctalia`, which keeps its copy in `/etc/skel/.config/mango`); the keybinds are DMS's stock MangoWM binds.
+`config/mango/config.conf` sources the topic files in `config/mango/cfg/`, then the files DMS's Settings app writes in `config/mango/dms/`. The topic files started as CachyOS's defaults (from `cachyos-mango-noctalia`, which keeps its copy in `/etc/skel/.config/mango`); the keybinds are DMS's stock MangoWM binds.
 
 | File | What it sets |
 |---|---|
-| `monitors.conf` | The panel: 3840×2400 at scale 2, so the desktop is laid out like 1920×1200 with sharp text. At scale 1 everything is half size |
 | `keybinds.conf` | Key, mouse, touchpad-gesture bindings: DMS's stock set (what `dms setup` writes), alacritty as terminal, plus Super+E Dolphin and Super+B Firefox. DMS panels open through `dms ipc call …` |
-| `appearance.conf` | Gaps, borders, colors, cursor, blur, shadows, animations |
+| `appearance.conf` | Colors, cursor, blur, shadows, animations |
 | `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
-| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules (DMS's layers aren't animated), everything else |
+| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules, everything else |
+| `dms/outputs.conf` | DMS's Displays page: the panel at 3840×2400, scale 2, so the desktop is laid out like 1920×1200 with sharp text. At scale 1 everything is half size |
+| `dms/input.conf` | DMS's mouse and touchpad settings: flat mouse acceleration, natural scrolling, tap to click, two-finger scroll, clickfinger |
+| `dms/layout.conf` | DMS's compositor settings: gaps, border width and radius, and no animation for DMS's own layers |
+| `dms/windowrules.conf` | DMS's window rules: its own windows (Settings and so on) float |
 
 - **Apply changes:** Super+R reloads the config, monitor rules included. No logout needed.
 - **Keybinds:** Super+Shift+/ opens DMS's cheat sheet, which reads `keybinds.conf` and shows the comment above each bind as its description. Super+Space launcher, Super+A control center, Super+V clipboard, Super+, settings, Super+Alt+L lock, Print screenshot.
-- **DMS and this config:** don't run `dms setup`: it backs up and rewrites `config.conf` (a file in this repo). DMS's Settings pages for compositor, displays, input and keybinds write fragments to `~/.config/mango/dms/`; `config.conf` doesn't source them (the topic files above are the source of truth), so those pages show a setup banner and have no effect. The folder is git-ignored.
+- **DMS and this config:** the `dms/` files belong to DMS: change them from its Settings pages, not by hand (it overwrites them), and commit what it writes. They're sourced last, so they win over the topic files; keep a setting in one place only. When a Settings page shows a setup banner, accepting it backs up `config.conf` (the `*.backup*` copies are git-ignored) and appends one `source=./dms/…` line. Keybinds stay in `cfg/keybinds.conf`; DMS's `dms/binds.conf` isn't sourced. Don't run `dms setup`: it rewrites the whole `config.conf`.
 - **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
-- **Not tracked yet:** DMS's own settings (`~/.config/dms/`, written by its Settings app) and kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
+- **Not tracked yet:** kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
 
 ### Switching from Noctalia
 
@@ -136,7 +140,7 @@ sudo pacman -Rns cachyos-mango-noctalia noctalia gpu-screen-recorder
 
 **Start with [docs/laptop-gaming.md](docs/laptop-gaming.md):** what works on this laptop, its overheating fault, display settings and the BIOS update. The original plan and full test log are in [docs/planning/plasma-gaming-mvp.md](docs/planning/plasma-gaming-mvp.md).
 
-**Display:** play at 1920×1200, scale 1, with HDR off. Under Plasma, the desktop at 3840×2400 nearly filled the GPU's 512 MiB of video memory and games crashed; MangoWM's use hasn't been measured yet. The desktop stays at 3840×2400, scale 2 (`config/mango/cfg/monitors.conf`). The `wlr-randr` commands to switch for a game and back are in the doc above.
+**Display:** play at 1920×1200, scale 1, with HDR off. Under Plasma, the desktop at 3840×2400 nearly filled the GPU's 512 MiB of video memory and games crashed; MangoWM's use hasn't been measured yet. The desktop stays at 3840×2400, scale 2 (`config/mango/dms/outputs.conf`). The `wlr-randr` commands to switch for a game and back are in the doc above.
 
 **Steam:** in each game's Properties, set Compatibility to **proton-cachyos-slr** and General → Launch Options to:
 
