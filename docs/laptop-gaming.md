@@ -83,7 +83,7 @@ Video memory used by the Plasma desktop, before a game starts (MangoWM's use has
   ```
 
   Both commands pass `wlr-randr --dryrun`; neither has been used before a game yet. Under Plasma the desktop scale was 2.25, set with `kscreen-doctor`.
-- **The launcher doesn't notice the switch under MangoWM.** `~/.local/bin/game` reads the panel mode with `kscreen-doctor`, which only exists under Plasma, so it always assumes 3840×2400 and gamescope outputs at the wrong size on a 1920×1200 panel.
+- **The launcher follows the switch.** `~/.local/bin/game` reads the panel's current mode with `wlr-randr --json` (the physical mode; `mmsg get monitor` reports the size after scaling) and gives gamescope that output size. Under Plasma it used `kscreen-doctor`; until it was changed, it always assumed 3840×2400 under MangoWM. If the lookup fails it still falls back to 3840×2400.
 - **`config/kwinoutputconfig.json` holds Plasma's gaming state** (1920×1200, scale 1, HDR and wide color off). MangoWM ignores it.
 - **Steam's setting:** Settings → Interface → turn off "Enable GPU accelerated rendering in web views", then restart Steam. It isn't in the repo.
 - **System memory also runs short.** The Ascent pushed about 1.6 GB into swap. Rough RAM use: Steam 1.9 GB, a browser 1.5 GB, Claude desktop 1.2 GB, all of Plasma 1.1 GB. Closing apps helps as much as a lighter desktop would.
@@ -158,7 +158,6 @@ On another distribution, `home/.local/bin/game` and `power-log` still apply, but
 ## Not finished
 
 - Everything under MangoWM: a first light game, its video memory use at both panel modes, and Steam (XWayland) at scale 2.
-- Making `~/.local/bin/game` read the panel mode under MangoWM (`wlr-randr --json` or `mmsg get monitor eDP-1`) instead of `kscreen-doctor`.
 - Switching the panel to 1920×1200 automatically when a game starts, with an option to stay at full resolution. Proposed, not built.
 - HDR at 1920×1200, and `--native` mode with an HDR game.
 - A fair test set of 3–4 lighter games, including controller and mouse-heavy ones.
