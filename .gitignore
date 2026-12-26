@@ -15,7 +15,11 @@ config/zsh/plugins/
 # zsh completion cache (belongs in $XDG_CACHE_HOME/zsh; ignore strays)
 .zcompdump*
 
-# DMS writes its own Mango fragments to ~/.config/mango/dms/ (this repo) from its
-# Settings pages; config.conf does not source them, so keep them out of git.
-config/mango/dms/
-config/mango/*.backup.*
+# DMS backs up config/mango/config.conf before it adds its include lines
+config/mango/*.backup*
+
+# DMS (~/.config/dms is this repo's config/dms): first-launch and changelog markers,
+# and the copies it saves when it migrates settings.json to a new version
+config/dms/.firstlaunch
+config/dms/.changelog-*
+config/dms/settings.v*.json
