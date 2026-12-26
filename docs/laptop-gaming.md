@@ -2,6 +2,8 @@
 
 Written 2026-12-25, just before wiping the CachyOS install these notes come from. This is the summary to read first after a reinstall. The how-to for the launcher is in the [README](../README.md#gaming); the original plan and the full test log are in [plasma-gaming-mvp.md](planning/plasma-gaming-mvp.md).
 
+**Desktop change, 2026-12-26:** these tests ran under KDE Plasma. The laptop now runs MangoWM, where nothing has been tested yet. The hardware findings still hold; the display commands below are updated for MangoWM, and anything that depended on Plasma is marked.
+
 ## Read this first
 
 1. **The cooling is faulty. Fix it before playing anything demanding.** The laptop overheats and cuts its own power within a minute or two of starting a heavy game. This is hardware, so a new install won't change it. See [Overheating](#overheating).
@@ -57,7 +59,7 @@ The next boot's kernel log confirmed it: `Previous system reset reason [0x00200a
 
 ## Display and video memory
 
-Video memory used by the desktop, before a game starts:
+Video memory used by the Plasma desktop, before a game starts (MangoWM's use hasn't been measured; it's likely lower, since there's no plasmashell):
 
 | | 3840×2400 | 1920×1200, Steam GPU web views off |
 |---|---|---|
@@ -67,20 +69,22 @@ Video memory used by the desktop, before a game starts:
 | Xwayland | 93 MiB | 45 MiB |
 
 - **How it fails:** the kernel logs `Not enough memory for command submission!`, the game drops to 2–10 fps, then Xwayland aborts and takes Steam and the game with it. KWin can also report `Atomic commit failed: No space left on device`.
-- **HDR at 3840×2400 doesn't fit.** HDR at 1920×1200 is untested.
+- **HDR at 3840×2400 doesn't fit.** HDR at 1920×1200 is untested. Under MangoWM the desktop is SDR: its docs say HDR needs its `wl-only` branch and the Vulkan renderer.
 - **Switch the panel for gaming,** then restart Steam, because running programs keep their 4K buffers:
 
   ```bash
-  kscreen-doctor output.eDP-1.mode.1920x1200@60 output.eDP-1.scale.1 output.eDP-1.hdr.disable output.eDP-1.wcg.disable
+  wlr-randr --output eDP-1 --mode 1920x1200@60Hz --scale 1
   ```
 
-- **Switch back for desktop use:**
+- **Switch back for desktop use** (the setting in `config/mango/cfg/monitors.conf`):
 
   ```bash
-  kscreen-doctor output.eDP-1.mode.3840x2400@60 output.eDP-1.scale.2.25
+  wlr-randr --output eDP-1 --mode 3840x2400@60Hz --scale 2
   ```
 
-- **`config/kwinoutputconfig.json` currently holds the gaming state** (1920×1200, scale 1, HDR and wide color off), so linking it on a new Plasma install brings that back.
+  Both commands pass `wlr-randr --dryrun`; neither has been used before a game yet. Under Plasma the desktop scale was 2.25, set with `kscreen-doctor`.
+- **The launcher doesn't notice the switch under MangoWM.** `~/.local/bin/game` reads the panel mode with `kscreen-doctor`, which only exists under Plasma, so it always assumes 3840×2400 and gamescope outputs at the wrong size on a 1920×1200 panel.
+- **`config/kwinoutputconfig.json` holds Plasma's gaming state** (1920×1200, scale 1, HDR and wide color off). MangoWM ignores it.
 - **Steam's setting:** Settings → Interface → turn off "Enable GPU accelerated rendering in web views", then restart Steam. It isn't in the repo.
 - **System memory also runs short.** The Ascent pushed about 1.6 GB into swap. Rough RAM use: Steam 1.9 GB, a browser 1.5 GB, Claude desktop 1.2 GB, all of Plasma 1.1 GB. Closing apps helps as much as a lighter desktop would.
 
@@ -94,13 +98,14 @@ Video memory used by the desktop, before a game starts:
 - **Borderless in `--native` mode renders at the desktop's full resolution,** which is unplayable at 3840×2400.
 - **`-dx11` does nothing in The Ascent.** Choose DX11 in the game's own settings.
 - **Never reuse `--hdr-debug-force-support`.** On the old Hyprland setup it made gamescope output SDR, so that setup most likely never showed real HDR.
-- **proton-cachyos has no `PROTON_ENABLE_HDR`;** it reads HDR support from KWin by itself.
+- **proton-cachyos has no `PROTON_ENABLE_HDR`;** it reads HDR support from the compositor (KWin, under Plasma) by itself.
 
 ## Which session
 
 | Session | Result |
 |---|---|
-| **Plasma at 1920×1200** | **Best so far.** Same frame rate as the Steam session, and Wi-Fi, brightness and sleep work |
+| MangoWM (current install) | Not tested yet |
+| **Plasma at 1920×1200** (previous install) | **Best so far.** Same frame rate as the Steam session, and Wi-Fi, brightness and sleep work |
 | Gamescope session (`gamescope-session-cachyos`) | No faster. Steam's interface stayed at 3840×2400 and lagged, Wi-Fi was soft-blocked after three minutes and stayed off at the next login, and changing brightness triggered an amdgpu warning |
 | Hyprland (previous install) | The Ascent ran, most likely because the desktop was SDR |
 
@@ -142,16 +147,18 @@ If Windows is ever installed on this laptop, Acer's own updater is the supported
 ## After a reinstall
 
 1. Fix the cooling, and confirm it with `power-log`.
-2. On CachyOS with Plasma, follow the README's [First-time setup](../README.md#first-time-setup). It covers packages, links and the `gamemode` group.
+2. On CachyOS with Mango, follow the README's [First-time setup](../README.md#first-time-setup). It covers packages, links and the `gamemode` group.
 3. Do the steps the repo can't: the scx_loader commands in the README's [Gaming](../README.md#gaming) section, Steam's web view setting, and each game's compatibility tool and launch options.
 4. Test a light game first, with `power-log` running.
 
 On another distribution, `home/.local/bin/game` and `power-log` still apply, but `install.sh`, `packages.txt`, `proton-cachyos-slr`, scx_loader and the ananicy-cpp notes are specific to CachyOS.
 
-**Versions tested:** kernel 7.3.9-1-cachyos, Mesa 26.3.3, Plasma and KWin 6.8.4, gamescope 3.17.0, proton-cachyos-slr 11.0.20261204, gamemode 1.8.2, scx-scheds 1.1.5, MangoHud 0.8.4.
+**Versions tested (under Plasma):** kernel 7.3.9-1-cachyos, Mesa 26.3.3, Plasma and KWin 6.8.4, gamescope 3.17.0, proton-cachyos-slr 11.0.20261204, gamemode 1.8.2, scx-scheds 1.1.5, MangoHud 0.8.4.
 
 ## Not finished
 
+- Everything under MangoWM: a first light game, its video memory use at both panel modes, and Steam (XWayland) at scale 2.
+- Making `~/.local/bin/game` read the panel mode under MangoWM (`wlr-randr --json` or `mmsg get monitor eDP-1`) instead of `kscreen-doctor`.
 - Switching the panel to 1920×1200 automatically when a game starts, with an option to stay at full resolution. Proposed, not built.
 - HDR at 1920×1200, and `--native` mode with an HDR game.
 - A fair test set of 3–4 lighter games, including controller and mouse-heavy ones.

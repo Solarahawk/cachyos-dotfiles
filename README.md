@@ -1,10 +1,9 @@
 # cachyos-dotfiles
 
-Dotfiles for CachyOS with KDE Plasma, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Dotfiles for CachyOS with MangoWM, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-- **Now:** KDE Plasma 6 on Wayland, the gaming-first desktop, installed by the CachyOS installer (KDE Plasma edition, `plasma-login-manager`). Plasma's own settings are made in System Settings and aren't tracked here, except the display setup (`kwinoutputconfig.json`).
-- **Planned (phase 2):** a Sway session for work, with its config in `config/sway/`.
-- **Previous install:** the Hyprland and Noctalia configs are kept, unlinked, in `dormant/`.
+- **Now:** [MangoWM](https://mangowm.github.io/docs/wm/) (a tiling Wayland compositor based on dwl) with the Noctalia shell (bar, launcher, notifications, control center), from the CachyOS installer's Mango option (`cachyos-mango-noctalia`). SDDM is the login screen. One desktop for everyday use, work and gaming. Its config is `config/mango/`.
+- **Previous installs:** KDE Plasma, whose display file `config/kwinoutputconfig.json` is still in the repo but unused; before that Hyprland and Noctalia, whose configs are kept, unlinked, in `dormant/`.
 
 ## Layout
 
@@ -21,12 +20,13 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `home/.zshenv` | `~/.zshenv` | Points zsh at `~/.config/zsh` (the only zsh file in `~`) |
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
-| `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light) |
+| `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light). Ghostty isn't installed now: kitty is the terminal, and its config isn't tracked yet |
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so don't keep one |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
 | `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
-| `config/kwinoutputconfig.json` | `~/.config/kwinoutputconfig.json` | Plasma's display setup: 1920×1200, scale 1, HDR off, which games need on this laptop (see Gaming). KWin saves through the link, so changes made in System Settings land in the repo. It also stores screen brightness, so expect it to show as modified; commit only deliberate changes |
+| `config/kwinoutputconfig.json` | `~/.config/kwinoutputconfig.json` | Left from the Plasma install: Plasma's display setup (1920×1200, scale 1, HDR off). Unused under MangoWM, which sets the display in `config/mango/cfg/monitors.conf` |
+| `config/mango/` | `~/.config/mango/` | MangoWM compositor (see MangoWM), starting from the CachyOS defaults; `config.conf` sources the topic files in `cfg/` |
 | `config/gamemode.ini` | `~/.config/gamemode.ini` | gamemode while a game runs: higher priority, GPU clocks and CPU governor left on automatic (see Gaming) |
 | `home/.local/bin/game` | `~/.local/bin/game` | Game launcher used in Steam launch options (see Gaming) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
@@ -58,7 +58,7 @@ Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, 
 
 ## First-time setup
 
-On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it installs Plasma and its apps, so `packages.txt` only adds what's chosen on top):
+On a fresh CachyOS install (choose Mango as the desktop in the installer; it installs MangoWM, Noctalia, SDDM and their apps, and copies CachyOS's default MangoWM config into `~/.config/mango`, which step 2 backs up and replaces with the link. `packages.txt` only adds what's chosen on top):
 
 1. **Clone over HTTPS.** The SSH key lives in Bitwarden, which isn't set up yet.
    ```bash
@@ -69,7 +69,7 @@ On a fresh CachyOS install (choose the KDE Plasma edition in the installer; it i
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
    This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
-3. **Log out and back in**, so zsh is the login shell. The login manager starts the session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals.
+3. **Log out and back in**, so zsh is the login shell. SDDM starts the MangoWM session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals.
 4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
    ```bash
    ssh-add -l                # should list "GitHub (Solarahawk)"
@@ -100,11 +100,29 @@ Files that would block a link (such as defaults the installer or an app created)
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
 
+## MangoWM
+
+`config/mango/config.conf` only sources the topic files in `config/mango/cfg/`; edit those. They started as CachyOS's defaults (from `cachyos-mango-noctalia`, which keeps its copy in `/etc/skel/.config/mango`).
+
+| File | What it sets |
+|---|---|
+| `monitors.conf` | The panel: 3840×2400 at scale 2, so the desktop is laid out like 1920×1200 with sharp text. At scale 1 everything is half size |
+| `keybinds.conf` | Key and mouse bindings; most Noctalia panels open through `noctalia msg` |
+| `appearance.conf` | Gaps, borders, colors, cursor, blur, shadows, animations |
+| `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
+| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (Noctalia), window rules, everything else |
+
+- **Apply changes:** Super+R reloads the config, monitor rules included. No logout needed.
+- **Keybinds:** Super+Shift+K opens Noctalia's cheatsheet.
+- **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
+- **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
+- **Not tracked yet:** Noctalia (`~/.config/noctalia/config.toml`, CachyOS's defaults; the old config in `dormant/noctalia/` is from an earlier Noctalia version) and kitty.
+
 ## Gaming
 
 **Start with [docs/laptop-gaming.md](docs/laptop-gaming.md):** what works on this laptop, its overheating fault, display settings and the BIOS update. The original plan and full test log are in [docs/planning/plasma-gaming-mvp.md](docs/planning/plasma-gaming-mvp.md).
 
-**Display:** play at 1920×1200, scale 1, with HDR off. At 3840×2400, the desktop alone nearly fills the GPU's 512 MiB of video memory and games crash. `config/kwinoutputconfig.json` holds this setup, so it comes back with the links. The commands to switch back and forth are in the doc above.
+**Display:** play at 1920×1200, scale 1, with HDR off. Under Plasma, the desktop at 3840×2400 nearly filled the GPU's 512 MiB of video memory and games crashed; MangoWM's use hasn't been measured yet. The desktop stays at 3840×2400, scale 2 (`config/mango/cfg/monitors.conf`). The `wlr-randr` commands to switch for a game and back are in the doc above.
 
 **Steam:** in each game's Properties, set Compatibility to **proton-cachyos-slr** and General → Launch Options to:
 
@@ -112,16 +130,18 @@ To bring an existing app config into the repo instead of replacing it, move its 
 ~/.local/bin/game %command%
 ```
 
-That runs the game in gamescope at 1920×1200 (scaled exactly 2× if the panel is at 3840×2400), with HDR if the desktop has it on, the MangoHud overlay and gamemode, while holding the performance power profile. It also resets the game to normal CPU and I/O priority: CachyOS's ananicy-cpp runs Steam at nice 16 with idle I/O, and games without an ananicy rule inherit that. Options go before `%command%`:
+That runs the game in gamescope at 1920×1200, scaled exactly 2× to the panel's 3840×2400, with HDR if the desktop has it on, the MangoHud overlay and gamemode, while holding the performance power profile. It also resets the game to normal CPU and I/O priority: CachyOS's ananicy-cpp runs Steam at nice 16 with idle I/O, and games without an ananicy rule inherit that. Options go before `%command%`.
+
+**Not yet adapted to MangoWM:** the launcher reads the panel's current mode with `kscreen-doctor`, which only exists under Plasma. Under MangoWM it always assumes 3840×2400, so it outputs at the wrong size if the panel has been switched to 1920×1200.
 
 | Option | Effect |
 |---|---|
-| `--native` | No gamescope: Proton's Wayland driver (`PROTON_ENABLE_WAYLAND=1`) and KWin's own HDR. Try this when gamescope has mouse, overlay or controller problems |
+| `--native` | No gamescope: Proton's Wayland driver (`PROTON_ENABLE_WAYLAND=1`) and the desktop's own HDR. Try this when gamescope has mouse, overlay or controller problems |
 | `--fps 30` | Cap the frame rate. Keeps pacing even on this 60 Hz screen with no VRR |
 | `--size 1280x800` | Render size in gamescope mode. Sizes that divide the panel evenly scale by whole pixels; others scale with FSR |
 | `--grab-cursor` | Keep the mouse locked inside gamescope, for games whose camera spins or escapes the window |
 
-If you try HDR, turn it on in Plasma and then in the game's own settings. proton-cachyos turns DXVK's HDR on by itself; there's no `PROTON_ENABLE_HDR` to set. Don't copy the old Hyprland launch line from git history: its `--hdr-debug-force-support` was a workaround for nested gamescope under Hyprland.
+HDR hasn't been tried under MangoWM, so assume SDR for now: MangoWM's docs say HDR needs its `wl-only` branch and the Vulkan renderer (`mmsg get all-monitors` shows `is_hdr`). Under Plasma, HDR was turned on in the desktop and then in the game's own settings. proton-cachyos turns DXVK's HDR on by itself; there's no `PROTON_ENABLE_HDR` to set. Don't copy the old Hyprland launch line from git history: its `--hdr-debug-force-support` was a workaround for nested gamescope under Hyprland.
 
 **Heat cutoff:** `game` force-closes the game if the CPU or GPU reaches 98 °C and shows a notification, because this laptop cuts its own power at around 120 °C. Unsaved progress is lost. `journalctl -t game-heat-guard` lists past cutoffs.
 
