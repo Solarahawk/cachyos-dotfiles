@@ -1,9 +1,9 @@
 # Packages installed by install.sh (pacman, CachyOS/Arch repos).
 # One per line; '#' starts a comment.
 
-# Desktop: KDE Plasma (Wayland). The CachyOS installer's KDE Plasma edition installs
-# Plasma, its apps and plasma-login-manager; this line records which desktop the repo expects.
-plasma-desktop
+# Desktop: MangoWM + Noctalia (Wayland). The CachyOS installer's Mango option installs
+# them, SDDM and their apps; this line records which desktop the repo expects.
+cachyos-mango-noctalia
 
 # Dotfiles tooling
 git
@@ -34,7 +34,7 @@ lf
 worktrunk
 
 # Terminal & dev tools
-ghostty
+kitty
 ttf-jetbrains-mono
 tmux
 github-cli
