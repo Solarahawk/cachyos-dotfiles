@@ -20,7 +20,8 @@ ROOTS=("config:.config" "home:")
 #   .ssh                       private (700) and holds known_hosts
 #   .local/share/applications  apps (Steam games, etc.) write their own launchers here
 #   .local/bin                 other tools (pipx, uv, etc.) install their commands here
-KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications)
+#   .config/obsidian           Obsidian keeps its app data here; only user-flags.conf is tracked
+KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications .config/obsidian)
 
 # Path under home for a path inside a root ("" means home itself)
 target_rel() { local sub="$1" rel="$2"; echo "${sub:+$sub/}$rel"; }

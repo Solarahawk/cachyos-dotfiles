@@ -30,6 +30,8 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/gamemode.ini` | `~/.config/gamemode.ini` | gamemode while a game runs: higher priority, GPU clocks and CPU governor left on automatic (see Gaming) |
 | `home/.local/bin/game` | `~/.local/bin/game` | Game launcher used in Steam launch options (see Gaming) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
+| `home/.local/share/applications/com.anthropic.Claude.desktop`, `Mailspring.desktop` | `~/.local/share/applications/…` | Launcher overrides that start Claude Desktop and Mailspring with `--password-store=gnome-libsecret`, so they keep secrets in GNOME Keyring: Electron doesn't recognize `XDG_CURRENT_DESKTOP=mango` and otherwise stores them unencrypted. Terminal launches get the flag from aliases in `config/zsh/aliases.zsh`. Claude Desktop leaves the file alone because it lacks its `X-Claude-Generated=true` line; copy new launcher actions in by hand after an update |
+| `config/obsidian/user-flags.conf` | `~/.config/obsidian/user-flags.conf` | The same flag for Obsidian, read by its launcher script. `~/.config/obsidian` holds Obsidian's app data, so it stays a real folder and only this file is linked |
 
 Also:
 
@@ -96,7 +98,7 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
 ./install.sh --link-only   # only backups and links (e.g. after adding an app folder)
 ```
 
-Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin` and `~/.local/share/applications` always stay real folders.
+Files that would block a link (such as defaults the installer or an app created) are moved to `~/.dotfiles-backup/<timestamp>/`, keeping their paths, before stowing. Empty folders left behind are removed so stow links whole app folders. `~/.ssh`, `~/.local/bin`, `~/.local/share/applications` and `~/.config/obsidian` always stay real folders.
 
 To bring an existing app config into the repo instead of replacing it, move its folder into `config/` (it then replaces the live folder on the next `--link-only`).
 

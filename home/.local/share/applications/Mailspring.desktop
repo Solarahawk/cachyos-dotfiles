@@ -1,0 +1,24 @@
+# Overrides /usr/share/applications/Mailspring.desktop (tracked in ~/dotfiles).
+# Electron picks its password store from XDG_CURRENT_DESKTOP and doesn't know
+# "mango", so every Exec passes --password-store=gnome-libsecret to keep the
+# account credentials in GNOME Keyring. Translated names are left out.
+[Desktop Entry]
+Name=Mailspring
+Comment=Email client
+GenericName=Mail Client
+Exec=mailspring --password-store=gnome-libsecret %U
+Icon=mailspring
+Type=Application
+Categories=GNOME;GTK;Network;Email;
+Keywords=email;internet;
+MimeType=x-scheme-handler/mailto;x-scheme-handler/mailspring;
+Actions=NewMessage;Calendar
+X-GNOME-UsesNotifications=true
+
+[Desktop Action NewMessage]
+Name=New Message
+Exec=mailspring --password-store=gnome-libsecret mailto:
+
+[Desktop Action Calendar]
+Name=Calendar
+Exec=mailspring --password-store=gnome-libsecret mailspring://open-calendar
