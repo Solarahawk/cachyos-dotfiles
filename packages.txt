@@ -9,6 +9,7 @@ mangowm
 dux-shell
 wlr-randr
 wl-clipboard
+wtype
 xdg-desktop-portal-wlr
 xdg-desktop-portal-gtk
 gnome-keyring

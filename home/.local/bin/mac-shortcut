@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Send a Ctrl shortcut to the focused window, so MangoWM can put macOS-style
+# Cmd shortcuts on Alt (config/mango/cfg/keybinds.conf binds Alt+C to
+# `mac-shortcut c`, and so on). Terminals keep Ctrl+C as interrupt, so they get
+# Ctrl+Shift+<key> instead, which is their copy, paste, new tab and so on.
+#
+#   mac-shortcut <key>         Ctrl+<key>, or Ctrl+Shift+<key> in a terminal
+#   mac-shortcut shift <key>   Ctrl+Shift+<key> everywhere (e.g. redo)
+#
+# <key> is an XKB keysym name: c, v, z, ...  Needs wtype and jq.
+set -euo pipefail
+
+# app_ids of terminals, matched without regard to case
+terminals='^(alacritty|kitty|foot|com\.mitchellh\.ghostty|org\.wezfurlong\.wezterm)$'
+
+shift_mod=()
+if [[ ${1:-} == shift ]]; then
+  shift_mod=(-M shift)
+  shift
+fi
+key=${1:?usage: mac-shortcut [shift] <key>}
+
+if [[ ${#shift_mod[@]} -eq 0 ]]; then
+  appid=$(mmsg get focusing-client 2>/dev/null | jq -r '.appid // empty' || true)
+  shopt -s nocasematch
+  [[ $appid =~ $terminals ]] && shift_mod=(-M shift)
+fi
+
+# -M presses a modifier, -m releases it
+exec wtype -M ctrl "${shift_mod[@]}" -k "$key" "${shift_mod[@]/-M/-m}" -m ctrl

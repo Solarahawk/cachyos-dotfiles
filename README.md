@@ -30,6 +30,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/dms/` | `~/.config/dms/` | DMS shell settings, written by its Settings app (Super+,): bar and its widgets, dock, theme, radius and motion, idle and suspend timeouts, launcher plugin triggers. The whole folder is linked because DMS saves `settings.json` by replacing it; its first-launch markers are git-ignored. Wallpaper and launcher history stay in `~/.local/state/dms/session.json`, untracked |
 | `config/gamemode.ini` | `~/.config/gamemode.ini` | gamemode while a game runs: higher priority, GPU clocks and CPU governor left on automatic (see Gaming) |
 | `home/.local/bin/game` | `~/.local/bin/game` | Game launcher used in Steam launch options (see Gaming) |
+| `home/.local/bin/mac-shortcut` | `~/.local/bin/mac-shortcut` | Sends Ctrl+key (Ctrl+Shift+key in terminals) to the focused window with `wtype`; MangoWM's Alt shortcuts call it (see MangoWM) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
 | `home/.local/share/applications/com.anthropic.Claude.desktop`, `Mailspring.desktop` | `~/.local/share/applications/…` | Launcher overrides that start Claude Desktop and Mailspring with `--password-store=gnome-libsecret`, so they keep secrets in GNOME Keyring: Electron doesn't recognize `XDG_CURRENT_DESKTOP=mango` and otherwise stores them unencrypted. Terminal launches get the flag from aliases in `config/zsh/aliases.zsh`. Claude Desktop leaves the file alone because it lacks its `X-Claude-Generated=true` line; copy new launcher actions in by hand after an update |
 | `config/obsidian/user-flags.conf` | `~/.config/obsidian/user-flags.conf` | The same flag for Obsidian, read by its launcher script. `~/.config/obsidian` holds Obsidian's app data, so it stays a real folder and only this file is linked |
@@ -108,7 +109,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 
 | File | What it sets |
 |---|---|
-| `keybinds.conf` | Key, mouse, touchpad-gesture bindings: DMS's stock set (what `dms setup` writes), alacritty as terminal, plus Super+E Dolphin and Super+B Firefox. DMS panels open through `dms ipc call …` |
+| `keybinds.conf` | Key, mouse, touchpad-gesture bindings: DMS's stock set (what `dms setup` writes), alacritty as terminal, plus Super+E Dolphin and Super+B Firefox, and macOS-style Alt shortcuts. DMS panels open through `dms ipc call …` |
 | `appearance.conf` | Colors, cursor, blur, shadows, animations |
 | `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
 | `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules, everything else |
@@ -120,6 +121,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 - **Apply changes:** Super+R reloads the config, monitor rules included. No logout needed.
 - **Keybinds:** Super+Shift+/ opens DMS's cheat sheet, which reads `keybinds.conf` and shows the comment above each bind as its description. Super+Space launcher, Super+A control center, Super+V clipboard, Super+, settings, Super+Alt+L lock, Print screenshot.
 - **DMS and this config:** the `dms/` files belong to DMS: change them from its Settings pages, not by hand (it overwrites them), and commit what it writes. They're sourced last, so they win over the topic files; keep a setting in one place only. When a Settings page shows a setup banner, accepting it backs up `config.conf` (the `*.backup*` copies are git-ignored) and appends one `source=./dms/…` line. Keybinds stay in `cfg/keybinds.conf`; DMS's `dms/binds.conf` isn't sourced. Don't run `dms setup`: it rewrites the whole `config.conf`.
+- **macOS-style shortcuts:** left Alt works as Cmd. Alt+C/V/X copy, paste and cut, Alt+A select all, Alt+Z undo, Alt+Shift+Z redo, Alt+S save, Alt+F find, Alt+T/W new and close tab, Alt+N new window. Each bind runs `mac-shortcut`, which types Ctrl+key with `wtype`; in terminals (alacritty, kitty, foot, Ghostty, WezTerm) it types Ctrl+Shift+key, so Ctrl+C still interrupts. MangoWM has no built-in way to send a key combo to a window, which is why it goes through the script. These Alt keys never reach apps, so a terminal's Alt+F/Alt+B word movement is gone too.
 - **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
 - **Not tracked yet:** kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
