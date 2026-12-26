@@ -2,7 +2,7 @@
 
 Dotfiles for CachyOS with MangoWM, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-- **Now:** [MangoWM](https://mangowm.github.io/docs/wm/) (a tiling Wayland compositor based on dwl) with the Noctalia shell (bar, launcher, notifications, control center), from the CachyOS installer's Mango option (`cachyos-mango-noctalia`). SDDM is the login screen. One desktop for everyday use, work and gaming. Its config is `config/mango/`.
+- **Now:** [MangoWM](https://mangowm.github.io/docs/wm/) (a tiling Wayland compositor based on dwl) with [DMS](https://duxlabs.dev/docs/dms/) (Dux Modular Shell, formerly DankMaterialShell: bar, launcher, notifications, lock screen, control center; package `dux-shell`, command `dms`). MangoWM came from the CachyOS installer's Mango option, which installs Noctalia as the shell; the repo replaces it with DMS. SDDM is the login screen. One desktop for everyday use, work and gaming. Its config is `config/mango/`.
 - **Previous installs:** KDE Plasma, whose display file `config/kwinoutputconfig.json` is still in the repo but unused; before that Hyprland and Noctalia, whose configs are kept, unlinked, in `dormant/`.
 
 ## Layout
@@ -60,7 +60,7 @@ Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, 
 
 ## First-time setup
 
-On a fresh CachyOS install (choose Mango as the desktop in the installer; it installs MangoWM, Noctalia, SDDM and their apps, and copies CachyOS's default MangoWM config into `~/.config/mango`, which step 2 backs up and replaces with the link. `packages.txt` only adds what's chosen on top):
+On a fresh CachyOS install (choose Mango as the desktop in the installer; it installs MangoWM, Noctalia, SDDM and their apps, and copies CachyOS's default MangoWM config into `~/.config/mango`, which step 2 backs up and replaces with the link. `packages.txt` adds DMS and what's chosen on top; [Switching from Noctalia](#switching-from-noctalia) removes Noctalia afterwards):
 
 1. **Clone over HTTPS.** The SSH key lives in Bitwarden, which isn't set up yet.
    ```bash
@@ -104,21 +104,33 @@ To bring an existing app config into the repo instead of replacing it, move its 
 
 ## MangoWM
 
-`config/mango/config.conf` only sources the topic files in `config/mango/cfg/`; edit those. They started as CachyOS's defaults (from `cachyos-mango-noctalia`, which keeps its copy in `/etc/skel/.config/mango`).
+`config/mango/config.conf` only sources the topic files in `config/mango/cfg/`; edit those. They started as CachyOS's defaults (from `cachyos-mango-noctalia`, which keeps its copy in `/etc/skel/.config/mango`); the keybinds are DMS's stock MangoWM binds.
 
 | File | What it sets |
 |---|---|
 | `monitors.conf` | The panel: 3840×2400 at scale 2, so the desktop is laid out like 1920×1200 with sharp text. At scale 1 everything is half size |
-| `keybinds.conf` | Key and mouse bindings; most Noctalia panels open through `noctalia msg` |
+| `keybinds.conf` | Key, mouse, touchpad-gesture bindings: DMS's stock set (what `dms setup` writes), alacritty as terminal, plus Super+E Dolphin and Super+B Firefox. DMS panels open through `dms ipc call …` |
 | `appearance.conf` | Gaps, borders, colors, cursor, blur, shadows, animations |
 | `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
-| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (Noctalia), window rules, everything else |
+| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules (DMS's layers aren't animated), everything else |
 
 - **Apply changes:** Super+R reloads the config, monitor rules included. No logout needed.
-- **Keybinds:** Super+Shift+K opens Noctalia's cheatsheet.
+- **Keybinds:** Super+Shift+/ opens DMS's cheat sheet, which reads `keybinds.conf` and shows the comment above each bind as its description. Super+Space launcher, Super+A control center, Super+V clipboard, Super+, settings, Super+Alt+L lock, Print screenshot.
+- **DMS and this config:** don't run `dms setup`: it backs up and rewrites `config.conf` (a file in this repo). DMS's Settings pages for compositor, displays, input and keybinds write fragments to `~/.config/mango/dms/`; `config.conf` doesn't source them (the topic files above are the source of truth), so those pages show a setup banner and have no effect. The folder is git-ignored.
 - **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
-- **Not tracked yet:** Noctalia (`~/.config/noctalia/config.toml`, CachyOS's defaults; the old config in `dormant/noctalia/` is from an earlier Noctalia version) and kitty.
+- **Not tracked yet:** DMS's own settings (`~/.config/dms/`, written by its Settings app) and kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
+
+### Switching from Noctalia
+
+The installer's `cachyos-mango-noctalia` requires Noctalia. Once DMS is installed (`./install.sh` or `sudo pacman -S dux-shell`) and running, mark the packages it pulled in that `packages.txt` keeps as explicitly installed, so removing it doesn't take them along, then remove it:
+
+```bash
+sudo pacman -D --asexplicit mangowm wlr-randr wl-clipboard xdg-desktop-portal-wlr xdg-desktop-portal-gtk gnome-keyring dolphin breeze qt6ct adw-gtk-theme capitaine-cursors cachyos-alacritty-config noto-fonts noto-fonts-emoji
+sudo pacman -Rns cachyos-mango-noctalia noctalia gpu-screen-recorder
+```
+
+`~/.config/noctalia/` can be deleted afterwards.
 
 ## Gaming
 
