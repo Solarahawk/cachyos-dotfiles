@@ -41,6 +41,16 @@ alias df='df -h'
 
 alias -- -='cd -'  # -- prevents - being parsed as a flag; cd - jumps to previous directory
 
+# =========================================================
+# Electron apps: keep secrets in GNOME Keyring
+# =========================================================
+# Electron doesn't recognize XDG_CURRENT_DESKTOP=mango and falls back to
+# plaintext storage. Launchers get the flag from the .desktop overrides in
+# ~/.local/share/applications; these cover starting them from a terminal.
+# (Obsidian reads it from ~/.config/obsidian/user-flags.conf instead.)
+alias claude-desktop='claude-desktop --password-store=gnome-libsecret'
+alias mailspring='mailspring --password-store=gnome-libsecret'
+
 lf() { # zsh follow lf navigation
     tmp=$(mktemp)
     command lf -last-dir-path="$tmp" "$@"
