@@ -119,6 +119,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 | `dms/input.conf` | DMS's mouse and touchpad settings: flat mouse acceleration, natural scrolling, tap to click, two-finger scroll, clickfinger |
 | `dms/layout.conf` | DMS's compositor settings: gaps, border width and radius, and no animation for DMS's own layers |
 | `dms/windowrules.conf` | DMS's window rules: its own windows (Settings and so on) float |
+| `dms/cursor.conf` | DMS's cursor size (24). Not sourced: `cfg/appearance.conf` sets the cursor theme and size |
 
 - **Apply changes:** Super+R reloads the config, monitor rules included. No logout needed.
 - **Keybinds:** Super+Shift+/ opens DMS's cheat sheet, which reads `keybinds.conf` and shows the comment above each bind as its description. Super+Space launcher, Super+A control center, Super+V clipboard, Super+, settings, Super+Alt+L lock, Print screenshot.

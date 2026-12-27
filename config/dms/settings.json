@@ -227,5 +227,6 @@
       "island": false,
       "dot": false
     }
-  ]
+  ],
+  "keybindsModifierStyle": "windows"
 }
