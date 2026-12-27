@@ -7,6 +7,9 @@
 # The rest is what that meta package brought that this desktop still uses.
 mangowm
 dux-shell
+# dux-greeter: DMS-styled login screen, a greetd greeter (pulls in greetd). install.sh switches
+# it on in place of SDDM (README: Login screen).
+dux-greeter
 wlr-randr
 wl-clipboard
 wtype
