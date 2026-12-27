@@ -1,8 +1,12 @@
 # Overrides /usr/share/applications/com.anthropic.Claude.desktop (tracked in ~/dotfiles).
 # Electron picks its password store from XDG_CURRENT_DESKTOP and doesn't know
 # "mango", so every Exec passes --password-store=gnome-libsecret to keep secrets in
-# GNOME Keyring. With no X-Claude-Generated=true line, Claude leaves this file alone
-# instead of rewriting it; its actions are copied from the copy Claude generated.
+# GNOME Keyring. Its actions are copied from the copy Claude generates.
+#
+# Claude rewrites this file whenever its text contains its generated-file marker
+# (the key X-Claude-Generated set to true), even inside a comment, and it writes
+# by renaming a temp file over it, which replaces the stow link. So never spell
+# that key=value pair out anywhere in this file.
 [Desktop Entry]
 Name=Claude
 Comment=Desktop application for Claude.ai
