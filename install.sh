@@ -154,6 +154,19 @@ mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.c
 
 link_dotfiles
 
+echo "==> Setting up the DMS login screen (greetd)"
+# dms-greeter enable points greetd at the greeter, disables SDDM and enables greetd.
+# The greeter then runs MangoWM with system/greetd/mango.conf, which reads DMS's display
+# and input files from ~/.config/mango/dms (scale 2). system/pam.d/greetd adds GNOME Keyring
+# unlocking at login. Sync (after the links, which hold DMS's settings) copies the DMS look.
+sed "s|@HOME@|$HOME|g" "$DOTFILES/system/greetd/mango.conf" | sudo tee /etc/greetd/mango.conf >/dev/null
+sudo install -m 644 "$DOTFILES/system/pam.d/greetd" /etc/pam.d/greetd
+DMS_PRIVESC=sudo dms-greeter enable --yes --compositor mango
+if ! grep -q -- '-C /etc/greetd/mango.conf' /etc/greetd/config.toml; then
+  sudo sed -i 's|^command = "\(/usr/bin/dms-greeter [^"]*\)"|command = "\1 -C /etc/greetd/mango.conf"|' /etc/greetd/config.toml
+fi
+DMS_PRIVESC=sudo dms-greeter sync --yes
+
 echo "==> Trusting GitHub's SSH host key"
 add_github_host_key
 

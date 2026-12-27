@@ -2,7 +2,7 @@
 
 Dotfiles for CachyOS with MangoWM, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-- **Now:** [MangoWM](https://mangowm.github.io/docs/wm/) (a tiling Wayland compositor based on dwl) with [DMS](https://duxlabs.dev/docs/dms/) (Dux Modular Shell, formerly DankMaterialShell: bar, launcher, notifications, lock screen, control center; package `dux-shell`, command `dms`). MangoWM came from the CachyOS installer's Mango option, which installs Noctalia as the shell; the repo replaces it with DMS. SDDM is the login screen. One desktop for everyday use, work and gaming. Its config is `config/mango/`.
+- **Now:** [MangoWM](https://mangowm.github.io/docs/wm/) (a tiling Wayland compositor based on dwl) with [DMS](https://duxlabs.dev/docs/dms/) (Dux Modular Shell, formerly DankMaterialShell: bar, launcher, notifications, lock screen, control center; package `dux-shell`, command `dms`). MangoWM came from the CachyOS installer's Mango option, which installs Noctalia as the shell; the repo replaces it with DMS. The login screen is DMS's greeter on greetd, in place of the installer's SDDM (see [Login screen](#login-screen)). One desktop for everyday use, work and gaming. Its config is `config/mango/`.
 - **Previous installs:** KDE Plasma, whose display file `config/kwinoutputconfig.json` is still in the repo but unused; before that Hyprland and Noctalia, whose configs are kept, unlinked, in `dormant/`.
 
 ## Layout
@@ -18,6 +18,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 |---|---|---|
 | `config/zsh/` | `~/.config/zsh/` | zsh config, kept under XDG via `ZDOTDIR` |
 | `home/.zshenv` | `~/.zshenv` | Points zsh at `~/.config/zsh` (the only zsh file in `~`) |
+| `home/.profile` | `~/.profile` | Desktop session environment: greetd sources it with `/bin/sh` before starting MangoWM. Sets `SSH_AUTH_SOCK` (Bitwarden's agent) and adds `~/.local/bin` to `PATH`; keep it in step with `config/zsh/.zshenv` |
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
 | `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light). Ghostty isn't installed now: kitty is the terminal, and its config isn't tracked yet |
@@ -39,7 +40,8 @@ Also:
 
 - `packages.txt`: pacman packages to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
-- `install.sh`: installs packages, sets zsh as login shell, adds you to the `gamemode` group, stops the Steam session from taking over autologin, links `config/` and `home/`, runs `brew bundle`
+- `install.sh`: installs packages, sets zsh as login shell, adds you to the `gamemode` group, stops the Steam session from taking over autologin, links `config/` and `home/`, sets up the login screen, runs `brew bundle`
+- `system/`: files for `/etc` that `install.sh` copies (not links), because they're read by root or the greeter: `greetd/mango.conf` and `pam.d/greetd` (see Login screen)
 - `docs/laptop-gaming.md`: what we learned about gaming on this laptop, including its overheating fault
 - `docs/planning/`: plans and test logs
 - `dormant/`: configs for apps that aren't installed now, kept for later and **not linked**: `dormant/hypr/` (Hyprland, Lua config) and `dormant/noctalia/` (Noctalia shell) from the previous install. To use one again, `git mv dormant/<app> config/<app>` and run `./install.sh --link-only`.
@@ -68,12 +70,12 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
    ```bash
    git clone https://github.com/Solarahawk/cachyos-dotfiles.git ~/dotfiles
    ```
-2. **Run the installer.** It asks for your password for pacman, `chsh` and the Homebrew installer.
+2. **Run the installer.** It asks for your password for pacman, `chsh`, the login screen setup and the Homebrew installer.
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
-3. **Log out and back in**, so zsh is the login shell. SDDM starts the MangoWM session through it, so `SSH_AUTH_SOCK` (Bitwarden's agent, set in `config/zsh/.zshenv`) reaches GUI apps as well as terminals.
+   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
+3. **Reboot**, so the new login screen starts and zsh is the login shell. greetd sources `~/.profile` (`home/.profile`) with `/bin/sh` before starting MangoWM, since the session doesn't start through zsh. That puts `SSH_AUTH_SOCK` (Bitwarden's agent) and `~/.local/bin` in the desktop's environment, so GUI apps, MangoWM's Alt shortcuts and Steam's `game` launcher get them. Terminals get them from `config/zsh/.zshenv`.
 4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
    ```bash
    ssh-add -l                # should list "GitHub (Solarahawk)"
@@ -125,6 +127,17 @@ To bring an existing app config into the repo instead of replacing it, move its 
 - **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
 - **Not tracked yet:** kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
+
+### Login screen
+
+DMS's greeter (`dux-greeter`, command `dms-greeter`) replaces SDDM: a [greetd](https://github.com/kennylevinsen/greetd) login screen that looks like DMS's lock screen and uses its theme and wallpaper. `install.sh` sets it up; by hand it's:
+
+1. `dms-greeter enable`: points `/etc/greetd/config.toml` at the greeter, gives the `greeter` user read access to DMS's config, disables SDDM and enables greetd. It backs up the old config next to it.
+2. Copy `system/greetd/mango.conf` to `/etc/greetd/mango.conf` with `@HOME@` replaced by your home folder, and add `-C /etc/greetd/mango.conf` to the `command` line in `/etc/greetd/config.toml`. Without it the greeter's MangoWM starts with the system default config (`/etc/mango/config.conf`): scale 1, so the greeter is half size, plus that config's launcher bindings. This file sources DMS's `dms/outputs.conf` and `dms/input.conf`, so the greeter follows the Displays and touchpad settings. `dms-greeter sync` keeps the `-C` when it rewrites the command.
+3. Copy `system/pam.d/greetd` to `/etc/pam.d/greetd`. greetd's stock file lacks SDDM's `pam_gnome_keyring` lines, so the login keyring stays locked and Bitwarden, Claude and other apps ask for the password again. pacman keeps the edited file on greetd updates (it writes a `.pacnew` instead), so compare with that after an update.
+4. `dms-greeter sync`: links the greeter to your DMS theme, wallpaper, keyboard layout and locale. Greeter options are in DMS under Settings → Greeter.
+
+The desktop session doesn't start through zsh, so its environment comes from `home/.profile` (see First-time setup step 3). greetd reads its config at start, so reboot to see a change. If the greeter fails, Ctrl+Alt+F2 gives a text login, and `sudo systemctl disable greetd && sudo systemctl enable sddm` brings SDDM back.
 
 ### Switching from Noctalia
 
