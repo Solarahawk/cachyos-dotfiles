@@ -22,7 +22,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
 | `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light). Ghostty isn't installed now: kitty is the terminal |
-| `config/kitty/` | `~/.config/kitty/` | Terminal (the one in use): JetBrains Mono 11, Monokai Charcoal Ember, pulled in from `config/themes/` with a relative `include`. Edit `kitty.conf` by hand: `kitten themes` rewrites it |
+| `config/kitty/` | `~/.config/kitty/` | Terminal (the one in use; a rule in `config/mango/cfg/rules.conf` puts it on tag X with no border): JetBrains Mono 11, Monokai Charcoal Ember, pulled in from `config/themes/` with a relative `include`. Edit `kitty.conf` by hand: `kitten themes` rewrites it |
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so don't keep one |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
@@ -115,7 +115,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 | `keybinds.conf` | Key, mouse, touchpad-gesture bindings: started from DMS's stock set (what `dms setup` writes), remapped with no app-launch keys, letter tags and macOS-style Alt shortcuts. DMS panels open through `dms ipc call …` |
 | `appearance.conf` | Colors, cursor, blur, shadows, animations |
 | `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
-| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules, everything else |
+| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules (Steam's dialogs float; kitty opens on tag X with no border), everything else |
 | `dms/outputs.conf` | DMS's Displays page: the panel at 3840×2400, scale 2, so the desktop is laid out like 1920×1200 with sharp text. At scale 1 everything is half size |
 | `dms/input.conf` | DMS's mouse and touchpad settings: flat mouse acceleration, natural scrolling, tap to click, two-finger scroll, clickfinger |
 | `dms/layout.conf` | DMS's compositor settings: gaps, border width and radius, and no animation for DMS's own layers |
