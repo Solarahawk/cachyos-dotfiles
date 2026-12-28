@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Go back to the previously viewed MangoWM tag (bound to Super+Tab in
+# config/mango/cfg/keybinds.conf). MangoWM has no dispatch for this, but with
+# view_current_to_back=1 (config/mango/cfg/misc.conf) viewing the tag you are
+# already on returns to the previous one, so this views the current tag of the
+# focused monitor again. Needs jq.
+set -euo pipefail
+
+tag=$(mmsg get all-monitors | jq -r 'first(.monitors[] | select(.active)) | .active_tags[0] // empty')
+[[ -n $tag ]] || exit 0
+exec mmsg dispatch "view,$tag"
