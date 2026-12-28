@@ -10,6 +10,8 @@ dux-shell
 # dux-greeter: DMS-styled login screen, a greetd greeter (pulls in greetd). install.sh switches
 # it on in place of SDDM (README: Login screen).
 dux-greeter
+# matugen: Material You palette generator; DMS's theme color picker (wallpaper/custom colors) runs it.
+matugen
 wlr-randr
 wl-clipboard
 wtype
