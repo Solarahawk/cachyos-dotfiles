@@ -11,7 +11,7 @@ Personal dotfiles for one CachyOS laptop (Acer Swift Edge 16, 3840×2400 panel):
 - Editing a file here changes the running system immediately. So does switching branches, merging or pulling.
 - Edit the file in the repo, never replace the link in `~/.config` with a real file.
 - MangoWM reads `config/mango/` live: Super+R (or `mmsg dispatch reload_config`) applies an edit, monitor rules included. A bad edit can break key bindings or the display, so change one file at a time and never break the Super+R binding itself.
-- `config/dms/` (DMS's settings) is linked as a whole folder, because DMS saves `settings.json` by replacing it. Other apps CachyOS set up (kitty, qt6ct, gtk, `kdeglobals` for Dolphin) aren't tracked yet; some rewrite their own files, so ask before bringing one into the repo. `config/kwinoutputconfig.json` is left from Plasma and unused.
+- `config/dms/` (DMS's settings) is linked as a whole folder, because DMS saves `settings.json` by replacing it. Other apps CachyOS set up (qt6ct, gtk, `kdeglobals` for Dolphin) aren't tracked yet; some rewrite their own files, so ask before bringing one into the repo. `config/kwinoutputconfig.json` is left from Plasma and unused.
 - A branch with a different folder layout breaks the links while it's checked out.
 
 ## Commands

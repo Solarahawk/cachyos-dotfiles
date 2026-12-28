@@ -21,7 +21,8 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `home/.profile` | `~/.profile` | Desktop session environment: greetd sources it with `/bin/sh` before starting MangoWM. Sets `SSH_AUTH_SOCK` (Bitwarden's agent) and adds `~/.local/bin` to `PATH`; keep it in step with `config/zsh/.zshenv` |
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
-| `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light). Ghostty isn't installed now: kitty is the terminal, and its config isn't tracked yet |
+| `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light). Ghostty isn't installed now: kitty is the terminal |
+| `config/kitty/` | `~/.config/kitty/` | Terminal (the one in use): JetBrains Mono 11, Monokai Charcoal Ember, pulled in from `config/themes/` with a relative `include`. Edit `kitty.conf` by hand: `kitten themes` rewrites it |
 | `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so don't keep one |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
@@ -128,7 +129,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 - **macOS-style shortcuts:** left Alt works as Cmd. Alt+C/V/X copy, paste and cut, Alt+A select all, Alt+Z undo, Alt+Shift+Z redo, Alt+S save, Alt+F find, Alt+T/W new and close tab, Alt+N new window, and Alt+Q closes the focused window (MangoWM's `killclient`, not a sent key). Each bind runs `mac-shortcut`, which types Ctrl+key with `wtype`; in terminals (alacritty, kitty, foot, Ghostty, WezTerm) it types Ctrl+Shift+key, so Ctrl+C still interrupts. MangoWM has no built-in way to send a key combo to a window, which is why it goes through the script. These Alt keys never reach apps, so a terminal's Alt+F/Alt+B word movement is gone too.
 - **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
-- **Not tracked yet:** kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
+- The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
 
 ### Login screen
 
