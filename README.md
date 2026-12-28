@@ -111,7 +111,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 
 | File | What it sets |
 |---|---|
-| `keybinds.conf` | Key, mouse, touchpad-gesture bindings: DMS's stock set (what `dms setup` writes), alacritty as terminal, plus Super+E Dolphin and Super+B Firefox, and macOS-style Alt shortcuts. DMS panels open through `dms ipc call …` |
+| `keybinds.conf` | Key, mouse, touchpad-gesture bindings: started from DMS's stock set (what `dms setup` writes), remapped with no app-launch keys, letter tags and macOS-style Alt shortcuts. DMS panels open through `dms ipc call …` |
 | `appearance.conf` | Colors, cursor, blur, shadows, animations |
 | `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
 | `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules, everything else |
@@ -122,9 +122,10 @@ To bring an existing app config into the repo instead of replacing it, move its 
 | `dms/cursor.conf` | DMS's cursor size (24). Not sourced: `cfg/appearance.conf` sets the cursor theme and size |
 
 - **Apply changes:** Super+R reloads the config, monitor rules included. No logout needed.
-- **Keybinds:** Super+Shift+/ opens DMS's cheat sheet, which reads `keybinds.conf` and shows the comment above each bind as its description. Super+Space launcher, Super+A control center, Super+V clipboard, Super+, settings, Super+Alt+L lock, Print screenshot.
+- **Keybinds:** Super+Shift+/ opens DMS's cheat sheet, which reads `keybinds.conf` and shows the comment above each bind as its description. Super+Space launcher, Super+A control center, Super+V clipboard, Super+, settings, Super+Alt+L lock, Print screenshot, Super+Ctrl+X power menu. No key opens a specific app: use the launcher.
+- **Tags:** MangoWM has 9 tags (its workspaces). Super+1 and Super+2 view tags 1–2, and Super+Q/W/X/C/B/N/M view tags 3–9; add Shift to move the focused window there. DMS's bar shows them as numbers 1–9.
 - **DMS and this config:** the `dms/` files belong to DMS: change them from its Settings pages, not by hand (it overwrites them), and commit what it writes. They're sourced last, so they win over the topic files; keep a setting in one place only. When a Settings page shows a setup banner, accepting it backs up `config.conf` (the `*.backup*` copies are git-ignored) and appends one `source=./dms/…` line. Keybinds stay in `cfg/keybinds.conf`; DMS's `dms/binds.conf` isn't sourced. Don't run `dms setup`: it rewrites the whole `config.conf`.
-- **macOS-style shortcuts:** left Alt works as Cmd. Alt+C/V/X copy, paste and cut, Alt+A select all, Alt+Z undo, Alt+Shift+Z redo, Alt+S save, Alt+F find, Alt+T/W new and close tab, Alt+N new window. Each bind runs `mac-shortcut`, which types Ctrl+key with `wtype`; in terminals (alacritty, kitty, foot, Ghostty, WezTerm) it types Ctrl+Shift+key, so Ctrl+C still interrupts. MangoWM has no built-in way to send a key combo to a window, which is why it goes through the script. These Alt keys never reach apps, so a terminal's Alt+F/Alt+B word movement is gone too.
+- **macOS-style shortcuts:** left Alt works as Cmd. Alt+C/V/X copy, paste and cut, Alt+A select all, Alt+Z undo, Alt+Shift+Z redo, Alt+S save, Alt+F find, Alt+T/W new and close tab, Alt+N new window, and Alt+Q closes the focused window (MangoWM's `killclient`, not a sent key). Each bind runs `mac-shortcut`, which types Ctrl+key with `wtype`; in terminals (alacritty, kitty, foot, Ghostty, WezTerm) it types Ctrl+Shift+key, so Ctrl+C still interrupts. MangoWM has no built-in way to send a key combo to a window, which is why it goes through the script. These Alt keys never reach apps, so a terminal's Alt+F/Alt+B word movement is gone too.
 - **Inspect the running compositor:** `mmsg get all-monitors`, `mmsg get all-clients`. `wlr-randr` lists the panel's modes.
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
 - **Not tracked yet:** kitty. The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
