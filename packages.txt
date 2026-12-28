@@ -83,3 +83,5 @@ lib32-gamemode
 gamescope-session-cachyos
 # jq: ~/.local/bin/game reads the panel's current mode from wlr-randr's JSON (wlr-randr is listed under Desktop).
 jq
+# nethack: terminal roguelike.
+nethack
