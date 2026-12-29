@@ -21,7 +21,8 @@ ROOTS=("config:.config" "home:")
 #   .local/share/applications  apps (Steam games, etc.) write their own launchers here
 #   .local/bin                 other tools (pipx, uv, etc.) install their commands here
 #   .config/obsidian           Obsidian keeps its app data here; only user-flags.conf is tracked
-KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications .config/obsidian)
+#   .config/systemd/user       systemctl --user enable/mask writes its links here
+KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications .config/obsidian .config/systemd .config/systemd/user)
 
 # Path under home for a path inside a root ("" means home itself)
 target_rel() { local sub="$1" rel="$2"; echo "${sub:+$sub/}$rel"; }
@@ -153,6 +154,13 @@ echo "==> Creating XDG state/cache dirs used by zsh"
 mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
 link_dotfiles
+
+echo "==> Enabling the SSH agent and the KeePassXC backup to Google Drive"
+# OpenSSH's agent, at the SSH_AUTH_SOCK that .profile and .zshenv set; KeePassXC adds the
+# GitHub key to it. The backup runs when ~/KeePassXC changes and daily; it's skipped
+# until that folder and rclone's Google Drive remote exist (see README: KeePassXC backup).
+systemctl --user daemon-reload
+systemctl --user enable ssh-agent.socket kdbx-backup.path kdbx-backup.timer
 
 echo "==> Setting up the DMS login screen (greetd)"
 # dms-greeter enable points greetd at the greeter, disables SDDM and enables greetd.

@@ -5,10 +5,10 @@
 [user]
 	name = Nate Rollins
 	email = solarahawk@gmail.com
-	# Public half of the GitHub key; the private key stays in Bitwarden's SSH agent
+	# Public half of the GitHub key; KeePassXC loads the private key into ssh-agent
 	signingkey = ~/.ssh/github-solarahawk.pub
 
-# Sign every commit with that SSH key (Bitwarden asks to approve each use)
+# Sign every commit with that SSH key (needs the KeePassXC database unlocked)
 [gpg]
 	format = ssh
 [gpg "ssh"]
