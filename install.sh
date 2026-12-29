@@ -22,7 +22,8 @@ ROOTS=("config:.config" "home:")
 #   .local/bin                 other tools (pipx, uv, etc.) install their commands here
 #   .config/obsidian           Obsidian keeps its app data here; only user-flags.conf is tracked
 #   .config/systemd/user       systemctl --user enable/mask writes its links here
-KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications .config/obsidian .config/systemd .config/systemd/user)
+#   .local/share/dbus-1/services  only the Secret Service override is tracked; apps may add others
+KEEP_REAL=(.config .ssh .local .local/bin .local/share .local/share/applications .local/share/dbus-1 .local/share/dbus-1/services .config/obsidian .config/systemd .config/systemd/user)
 
 # Path under home for a path inside a root ("" means home itself)
 target_rel() { local sub="$1" rel="$2"; echo "${sub:+$sub/}$rel"; }
@@ -155,18 +156,21 @@ mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.c
 
 link_dotfiles
 
-echo "==> Enabling the SSH agent and the KeePassXC backup to Google Drive"
+echo "==> Enabling the SSH agent and the KeePassXC backup; handing secrets to KeePassXC"
 # OpenSSH's agent, at the SSH_AUTH_SOCK that .profile and .zshenv set; KeePassXC adds the
 # GitHub key to it. The backup runs when ~/KeePassXC changes and daily; it's skipped
 # until that folder and rclone's Google Drive remote exist (see README: KeePassXC backup).
+# KeePassXC provides the Secret Service, so GNOME Keyring's socket is masked; the
+# D-Bus override in home/.local/share/dbus-1/services starts KeePassXC instead.
 systemctl --user daemon-reload
 systemctl --user enable ssh-agent.socket kdbx-backup.path kdbx-backup.timer
+systemctl --user mask gnome-keyring-daemon.socket
 
 echo "==> Setting up the DMS login screen (greetd)"
 # dms-greeter enable points greetd at the greeter, disables SDDM and enables greetd.
 # The greeter then runs MangoWM with system/greetd/mango.conf, which reads DMS's display
-# and input files from ~/.config/mango/dms (scale 2). system/pam.d/greetd adds GNOME Keyring
-# unlocking at login. Sync (after the links, which hold DMS's settings) copies the DMS look.
+# and input files from ~/.config/mango/dms (scale 2). system/pam.d/greetd is greetd's stock
+# file (no GNOME Keyring: KeePassXC holds the secrets). Sync (after the links, which hold DMS's settings) copies the DMS look.
 sed "s|@HOME@|$HOME|g" "$DOTFILES/system/greetd/mango.conf" | sudo tee /etc/greetd/mango.conf >/dev/null
 sudo install -m 644 "$DOTFILES/system/pam.d/greetd" /etc/pam.d/greetd
 DMS_PRIVESC=sudo dms-greeter enable --yes --compositor mango

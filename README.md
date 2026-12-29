@@ -35,9 +35,11 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `home/.local/bin/mac-shortcut` | `~/.local/bin/mac-shortcut` | Sends Ctrl+key (Ctrl+Shift+key in terminals) to the focused window with `wtype`; MangoWM's Alt shortcuts call it (see MangoWM) |
 | `home/.local/bin/mango-prev-tag` | `~/.local/bin/mango-prev-tag` | Goes back to the previous MangoWM tag; Super+Tab calls it (see MangoWM) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
+| `home/.local/bin/secrets-to-keepassxc` | `~/.local/bin/secrets-to-keepassxc` | One-time move of GNOME Keyring's items into KeePassXC's Secret Service; `--list` shows the provider and its items (see [Secret Service](#secret-service)) |
+| `home/.local/share/dbus-1/services/org.freedesktop.secrets.service` | `~/.local/share/dbus-1/services/…` | Makes D-Bus start KeePassXC, not GNOME Keyring, when an app asks for the Secret Service. Only the file is linked; the folders stay real |
 | `home/.local/bin/kdbx-backup` | `~/.local/bin/kdbx-backup` | Copies the KeePassXC databases in `~/KeePassXC` to Google Drive with rclone (see [KeePassXC backup](#keepassxc-backup)) |
 | `config/systemd/user/` | `~/.config/systemd/user/…` | User services: `kdbx-backup.path` and `kdbx-backup.timer` run `kdbx-backup` when the database changes and daily. Only the unit files are linked: `~/.config/systemd/user` stays a real folder, because `systemctl --user enable` and `mask` write their links there |
-| `home/.local/share/applications/com.anthropic.Claude.desktop`, `Mailspring.desktop` | `~/.local/share/applications/…` | Launcher overrides that start Claude Desktop and Mailspring with `--password-store=gnome-libsecret`, so they keep secrets in GNOME Keyring: Electron doesn't recognize `XDG_CURRENT_DESKTOP=mango` and otherwise stores them unencrypted. Terminal launches get the flag from aliases in `config/zsh/aliases.zsh`. Claude Desktop rewrites the file whenever its text contains `X-Claude-Generated=true`, even in a comment, and its write renames a temp file over the stow link. So keep that string out of the override, or `./install.sh --dry-run` will show a file to back up. Claude generates its actions from `/usr/share/applications/com.anthropic.Claude.desktop` and its own settings (Show Main Window appears only in some setups). Copy new actions in by hand after an update |
+| `home/.local/share/applications/com.anthropic.Claude.desktop`, `Mailspring.desktop` | `~/.local/share/applications/…` | Launcher overrides that start Claude Desktop and Mailspring with `--password-store=gnome-libsecret`, so they keep secrets in the Secret Service (KeePassXC): Electron doesn't recognize `XDG_CURRENT_DESKTOP=mango` and otherwise stores them unencrypted. Terminal launches get the flag from aliases in `config/zsh/aliases.zsh`. Claude Desktop rewrites the file whenever its text contains `X-Claude-Generated=true`, even in a comment, and its write renames a temp file over the stow link. So keep that string out of the override, or `./install.sh --dry-run` will show a file to back up. Claude generates its actions from `/usr/share/applications/com.anthropic.Claude.desktop` and its own settings (Show Main Window appears only in some setups). Copy new actions in by hand after an update |
 | `config/obsidian/user-flags.conf` | `~/.config/obsidian/user-flags.conf` | The same flag for Obsidian, read by its launcher script. `~/.config/obsidian` holds Obsidian's app data, so it stays a real folder and only this file is linked |
 
 Also:
@@ -78,9 +80,9 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), enables OpenSSH's agent socket and the KeePassXC backup units, installs Homebrew and the `Brewfile`.
+   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), enables OpenSSH's agent socket and the KeePassXC backup units, masks GNOME Keyring's socket (KeePassXC provides the Secret Service), installs Homebrew and the `Brewfile`.
 3. **Reboot**, so the new login screen starts and zsh is the login shell. greetd sources `~/.profile` (`home/.profile`) with `/bin/sh` before starting MangoWM, since the session doesn't start through zsh. That puts `SSH_AUTH_SOCK` (OpenSSH's agent) and `~/.local/bin` in the desktop's environment, so GUI apps, MangoWM's Alt shortcuts and Steam's `game` launcher get them. Terminals get them from `config/zsh/.zshenv`.
-4. **KeePassXC and the SSH key:** download the database from `KeePassXC/current/` on drive.google.com into `~/KeePassXC/` (mode 700) and open it in KeePassXC. In **Tools → Settings → SSH Agent**, turn on **Enable SSH Agent integration**; the **GitHub SSH key** entry then adds the key whenever the database unlocks. Check it:
+4. **KeePassXC and the SSH key:** download the database from `KeePassXC/current/` on drive.google.com into `~/KeePassXC/` (mode 700) and open it in KeePassXC. In **Tools → Settings → SSH Agent**, turn on **Enable SSH Agent integration**; the **GitHub SSH key** entry then adds the key whenever the database unlocks. In **Tools → Settings → Secret Service Integration**, turn on the integration; the database already exposes the group where apps keep their secrets ([Secret Service](#secret-service)). Check it:
    ```bash
    ssh-add -l                # should list "Github - tardis"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
@@ -115,7 +117,7 @@ To bring an existing app config into the repo instead of replacing it, move its 
 | `keybinds.conf` | Key, mouse, touchpad-gesture bindings: started from DMS's stock set (what `dms setup` writes), remapped with no app-launch keys, letter tags and macOS-style Alt shortcuts. DMS panels open through `dms ipc call …` |
 | `appearance.conf` | Colors, cursor, blur, shadows, animations |
 | `layout.conf` | Layout per tag (MangoWM's workspaces) and scroller/master-stack settings |
-| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`), window and layer rules (Steam's dialogs float; kitty opens on tag X with no border, without switching the view there), everything else |
+| `input.conf`, `env.conf`, `autostart.conf`, `rules.conf`, `misc.conf` | Keyboard and pointer, environment variables, startup programs (`dms run`, `keepassxc`), window and layer rules (Steam's dialogs float; kitty opens on tag X with no border, without switching the view there), everything else |
 | `dms/outputs.conf` | DMS's Displays page: the panel at 3840×2400, scale 2, so the desktop is laid out like 1920×1200 with sharp text. At scale 1 everything is half size |
 | `dms/input.conf` | DMS's mouse and touchpad settings: flat mouse acceleration, natural scrolling, tap to click, two-finger scroll, clickfinger |
 | `dms/layout.conf` | DMS's compositor settings: gaps, border width and radius, and no animation for DMS's own layers |
@@ -137,7 +139,7 @@ DMS's greeter (`dux-greeter`, command `dms-greeter`) replaces SDDM: a [greetd](h
 
 1. `dms-greeter enable`: points `/etc/greetd/config.toml` at the greeter, gives the `greeter` user read access to DMS's config, disables SDDM and enables greetd. It backs up the old config next to it.
 2. Copy `system/greetd/mango.conf` to `/etc/greetd/mango.conf` with `@HOME@` replaced by your home folder, and add `-C /etc/greetd/mango.conf` to the `command` line in `/etc/greetd/config.toml`. Without it the greeter's MangoWM starts with the system default config (`/etc/mango/config.conf`): scale 1, so the greeter is half size, plus that config's launcher bindings. This file sources DMS's `dms/outputs.conf` and `dms/input.conf`, so the greeter follows the Displays and touchpad settings. `dms-greeter sync` keeps the `-C` when it rewrites the command.
-3. Copy `system/pam.d/greetd` to `/etc/pam.d/greetd`. greetd's stock file lacks SDDM's `pam_gnome_keyring` lines, so the login keyring stays locked and Bitwarden, Claude and other apps ask for the password again. pacman keeps the edited file on greetd updates (it writes a `.pacnew` instead), so compare with that after an update.
+3. Copy `system/pam.d/greetd` to `/etc/pam.d/greetd`. It's greetd's stock file, without the `pam_gnome_keyring` lines SDDM has: KeePassXC holds the secrets, and those lines would start and unlock GNOME Keyring at login. Compare it with any `.pacnew` pacman leaves after a greetd update.
 4. `dms-greeter sync`: links the greeter to your DMS theme, wallpaper, keyboard layout and locale. Greeter options are in DMS under Settings → Greeter.
 
 The desktop session doesn't start through zsh, so its environment comes from `home/.profile` (see First-time setup step 3). greetd reads its config at start, so reboot to see a change. If the greeter fails, Ctrl+Alt+F2 gives a text login, and `sudo systemctl disable greetd && sudo systemctl enable sddm` brings SDDM back.
@@ -197,6 +199,18 @@ sudo systemctl enable --now scx_loader.service
 ## Secrets
 
 Never commit tokens. `access-tokens.zsh` and `*.local.zsh` are git-ignored; keep them only on the machine.
+
+### Secret Service
+
+KeePassXC provides the Secret Service (`org.freedesktop.secrets`), where `gh`, Brave, Claude Desktop and other apps using libsecret keep their secrets. It replaced GNOME Keyring:
+
+- `home/.local/share/dbus-1/services/org.freedesktop.secrets.service` makes D-Bus start KeePassXC when an app asks and nothing provides it; `gnome-keyring-daemon.socket` is masked, and `system/pam.d/greetd` no longer starts GNOME Keyring at login.
+- `exec_once = keepassxc` in `config/mango/cfg/autostart.conf` opens KeePassXC at login, which asks for the database password. Until it's unlocked, apps that need a secret wait or fail.
+- In KeePassXC, **Tools → Settings → Secret Service Integration** is on, and **Database → Database Settings → Secret Service Integration** exposes only the group that holds app secrets, since any program in the session can read what's exposed. Keep website passwords out of that group.
+
+`secrets-to-keepassxc` moved GNOME Keyring's items over with their labels, attributes and secrets, and checked each one. GNOME Keyring's own file, `~/.local/share/keyrings/login.keyring`, was left as it was. To go back: turn off KeePassXC's integration, remove the D-Bus override's link, `systemctl --user unmask gnome-keyring-daemon.socket`, and restore the two `pam_gnome_keyring` lines.
+
+The XDG Secret portal (for sandboxed apps) still points at GNOME Keyring in `~/.config/xdg-desktop-portal/mango-portals.conf`. KeePassXC doesn't provide that portal, and oo7's portal can't be installed beside `gnome-keyring`, which `bitwarden` needs.
 
 ### SSH key
 
