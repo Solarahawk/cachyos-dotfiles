@@ -1,0 +1,11 @@
+# Daily backup as well, in case a change-triggered run failed while offline.
+[Unit]
+Description=Back up KeePassXC databases daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target
