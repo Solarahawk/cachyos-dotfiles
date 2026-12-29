@@ -18,15 +18,15 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 |---|---|---|
 | `config/zsh/` | `~/.config/zsh/` | zsh config, kept under XDG via `ZDOTDIR` |
 | `home/.zshenv` | `~/.zshenv` | Points zsh at `~/.config/zsh` (the only zsh file in `~`) |
-| `home/.profile` | `~/.profile` | Desktop session environment: greetd sources it with `/bin/sh` before starting MangoWM. Sets `SSH_AUTH_SOCK` (Bitwarden's agent) and adds `~/.local/bin` to `PATH`; keep it in step with `config/zsh/.zshenv` |
+| `home/.profile` | `~/.profile` | Desktop session environment: greetd sources it with `/bin/sh` before starting MangoWM. Sets `SSH_AUTH_SOCK` (OpenSSH's agent, `ssh-agent.socket`) and adds `~/.local/bin` to `PATH`; keep it in step with `config/zsh/.zshenv` |
 | `config/themes/` | `~/.config/themes/` | Custom themes for many apps, starting with Monokai Charcoal Ember; other configs link or point into it |
 | `config/atuin/` | `~/.config/atuin/` | Shell history: daemon-backed fuzzy search, Enter runs the selected command |
 | `config/ghostty/` | `~/.config/ghostty/` | Terminal: JetBrains Mono, Monokai Charcoal Ember (dark) / Blueberry Peach (light). Ghostty isn't installed now: kitty is the terminal |
 | `config/kitty/` | `~/.config/kitty/` | Terminal (the one in use; a rule in `config/mango/cfg/rules.conf` puts it on tag X with no border, without switching the view there): JetBrains Mono 11, Monokai Charcoal Ember, pulled in from `config/themes/` with a relative `include`. Edit `kitty.conf` by hand: `kitten themes` rewrites it |
-| `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key from Bitwarden's agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so don't keep one |
+| `config/git/` | `~/.config/git/` | Git identity, `init.defaultBranch`, and commit signing with the GitHub SSH key that KeePassXC loads into the agent (`allowed_signers` lets `git log --show-signature` check them). A `~/.gitconfig` would override it, so don't keep one |
 | `config/lazygit/` | `~/.config/lazygit/` | Git TUI; theme layered on via `LG_CONFIG_FILE` in `config/zsh/.zshenv` |
 | `config/starship/` | `~/.config/starship/` | Prompt, bracketed module style; found via `STARSHIP_CONFIG` in `config/zsh/.zshenv` |
-| `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; private keys stay in Bitwarden's SSH agent |
+| `home/.ssh/` | `~/.ssh/config`, `~/.ssh/*.pub` | SSH host config and public keys; the private key is kept in the KeePassXC database ([SSH key](#ssh-key)) |
 | `config/kwinoutputconfig.json` | `~/.config/kwinoutputconfig.json` | Left from the Plasma install: Plasma's display setup (1920×1200, scale 1, HDR off). Unused under MangoWM, which sets the display in `config/mango/dms/outputs.conf` |
 | `config/mango/` | `~/.config/mango/` | MangoWM compositor (see MangoWM), starting from the CachyOS defaults; `config.conf` sources the topic files in `cfg/`, then the files DMS writes in `dms/` |
 | `config/dms/` | `~/.config/dms/` | DMS shell settings, written by its Settings app (Super+,): bar and its widgets, dock, theme, radius and motion, idle and suspend timeouts, launcher plugin triggers. The whole folder is linked because DMS saves `settings.json` by replacing it; its first-launch markers are git-ignored. Wallpaper and launcher history stay in `~/.local/state/dms/session.json`, untracked |
@@ -35,6 +35,8 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `home/.local/bin/mac-shortcut` | `~/.local/bin/mac-shortcut` | Sends Ctrl+key (Ctrl+Shift+key in terminals) to the focused window with `wtype`; MangoWM's Alt shortcuts call it (see MangoWM) |
 | `home/.local/bin/mango-prev-tag` | `~/.local/bin/mango-prev-tag` | Goes back to the previous MangoWM tag; Super+Tab calls it (see MangoWM) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
+| `home/.local/bin/kdbx-backup` | `~/.local/bin/kdbx-backup` | Copies the KeePassXC databases in `~/KeePassXC` to Google Drive with rclone (see [KeePassXC backup](#keepassxc-backup)) |
+| `config/systemd/user/` | `~/.config/systemd/user/…` | User services: `kdbx-backup.path` and `kdbx-backup.timer` run `kdbx-backup` when the database changes and daily. Only the unit files are linked: `~/.config/systemd/user` stays a real folder, because `systemctl --user enable` and `mask` write their links there |
 | `home/.local/share/applications/com.anthropic.Claude.desktop`, `Mailspring.desktop` | `~/.local/share/applications/…` | Launcher overrides that start Claude Desktop and Mailspring with `--password-store=gnome-libsecret`, so they keep secrets in GNOME Keyring: Electron doesn't recognize `XDG_CURRENT_DESKTOP=mango` and otherwise stores them unencrypted. Terminal launches get the flag from aliases in `config/zsh/aliases.zsh`. Claude Desktop rewrites the file whenever its text contains `X-Claude-Generated=true`, even in a comment, and its write renames a temp file over the stow link. So keep that string out of the override, or `./install.sh --dry-run` will show a file to back up. Claude generates its actions from `/usr/share/applications/com.anthropic.Claude.desktop` and its own settings (Show Main Window appears only in some setups). Copy new actions in by hand after an update |
 | `config/obsidian/user-flags.conf` | `~/.config/obsidian/user-flags.conf` | The same flag for Obsidian, read by its launcher script. `~/.config/obsidian` holds Obsidian's app data, so it stays a real folder and only this file is linked |
 
@@ -68,7 +70,7 @@ Shell plugins are cloned from their upstream repos by `config/zsh/plugins.zsh`, 
 
 On a fresh CachyOS install (choose Mango as the desktop in the installer; it installs MangoWM, Noctalia, SDDM and their apps, and copies CachyOS's default MangoWM config into `~/.config/mango`, which step 2 backs up and replaces with the link. `packages.txt` adds DMS and what's chosen on top; [Switching from Noctalia](#switching-from-noctalia) removes Noctalia afterwards):
 
-1. **Clone over HTTPS.** The SSH key lives in Bitwarden, which isn't set up yet.
+1. **Clone over HTTPS.** The SSH key lives in the KeePassXC database, which isn't set up yet.
    ```bash
    git clone https://github.com/Solarahawk/cachyos-dotfiles.git ~/dotfiles
    ```
@@ -76,23 +78,20 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), installs Homebrew and the `Brewfile`.
-3. **Reboot**, so the new login screen starts and zsh is the login shell. greetd sources `~/.profile` (`home/.profile`) with `/bin/sh` before starting MangoWM, since the session doesn't start through zsh. That puts `SSH_AUTH_SOCK` (Bitwarden's agent) and `~/.local/bin` in the desktop's environment, so GUI apps, MangoWM's Alt shortcuts and Steam's `game` launcher get them. Terminals get them from `config/zsh/.zshenv`.
-4. **Bitwarden desktop:** log in, then in Settings turn on **Enable SSH agent** and approval prompts for key use. Check the GitHub key is offered:
+   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), enables OpenSSH's agent socket and the KeePassXC backup units, installs Homebrew and the `Brewfile`.
+3. **Reboot**, so the new login screen starts and zsh is the login shell. greetd sources `~/.profile` (`home/.profile`) with `/bin/sh` before starting MangoWM, since the session doesn't start through zsh. That puts `SSH_AUTH_SOCK` (OpenSSH's agent) and `~/.local/bin` in the desktop's environment, so GUI apps, MangoWM's Alt shortcuts and Steam's `game` launcher get them. Terminals get them from `config/zsh/.zshenv`.
+4. **KeePassXC and the SSH key:** download the database from `KeePassXC/current/` on drive.google.com into `~/KeePassXC/` (mode 700) and open it in KeePassXC. In **Tools → Settings → SSH Agent**, turn on **Enable SSH Agent integration**; the **GitHub SSH key** entry then adds the key whenever the database unlocks. Check it:
    ```bash
-   ssh-add -l                # should list "GitHub (Solarahawk)"
+   ssh-add -l                # should list "Github - tardis"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
    ```
+   Then reconnect the backup ([KeePassXC backup](#keepassxc-backup), step 2; the OAuth client already exists).
 5. **Switch the repo to SSH:**
    ```bash
    git -C ~/dotfiles remote set-url origin git@github.com:Solarahawk/cachyos-dotfiles.git
    ```
-6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in Bitwarden and already on GitHub).
-   Commits are signed with that key (`config/git/config`), so Bitwarden asks to approve each commit. For GitHub to show them as Verified, the key must also be added as a *signing* key (once per GitHub account, not per install):
-   ```bash
-   gh auth refresh -s admin:ssh_signing_key
-   gh ssh-key add ~/.ssh/github-solarahawk.pub --type signing --title "Github - tardis (signing)"
-   ```
+6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in KeePassXC and already on GitHub, as both an authentication and a signing key).
+   Commits are signed with that key (`config/git/config`), so they need the database unlocked.
 7. **Bitwarden CLI:** `bw login` (once). Then `load-tokens` in any shell that needs API tokens.
 
 ## Usage
@@ -198,3 +197,35 @@ sudo systemctl enable --now scx_loader.service
 ## Secrets
 
 Never commit tokens. `access-tokens.zsh` and `*.local.zsh` are git-ignored; keep them only on the machine.
+
+### SSH key
+
+One ed25519 key, `~/.ssh/github-solarahawk`, signs into GitHub and signs commits. Its passphrase and the private key (as an attachment) are in the **GitHub SSH key** entry of the KeePassXC database, whose SSH Agent settings add it to OpenSSH's agent (`ssh-agent.socket`) when the database unlocks and remove it when it locks. `home/.ssh/config` and `config/git/config` point at the public half, `home/.ssh/github-solarahawk.pub`.
+
+To replace the key:
+
+1. `ssh-keygen -t ed25519 -a 100 -C "Github - tardis" -f ~/.ssh/github-solarahawk` (remove the `~/.ssh/github-solarahawk.pub` link first, so the new public key doesn't overwrite the repo's through it), with a passphrase generated in that KeePassXC entry.
+2. Move the new `.pub` over `home/.ssh/github-solarahawk.pub`, run `./install.sh --link-only`, and add its line to `config/git/allowed_signers` (keep the old lines so older commits still verify).
+3. Attach the private key to the entry and point its SSH Agent settings at the attachment.
+4. On github.com/settings/keys, add the public key twice: as an **Authentication Key** and as a **Signing Key**.
+
+### KeePassXC backup
+
+The KeePassXC databases live in `~/KeePassXC`. `kdbx-backup` copies every `*.kdbx` file there to `gdrive:KeePassXC/current` on Google Drive; the copy an upload replaces moves to `gdrive:KeePassXC/history` with a timestamp, and nothing on Drive is ever deleted. Only `*.kdbx` files are uploaded, so a key file kept in the folder stays local. Google never sees inside the database: it's encrypted before it leaves the machine.
+
+`kdbx-backup.path` runs it whenever a file in the folder is saved, `kdbx-backup.timer` once a day (catching up after the laptop was off). Both stay idle until the folder and rclone's config exist.
+
+Set up once per install:
+
+1. **Make your own Google OAuth client** (once per Google account, not per install). rclone's built-in client is shared by every rclone user and often hits Google's sign-in limit ("rclone has reached its sign-in rate limit"). In [Google Cloud Console](https://console.cloud.google.com/): create a project, enable the Google Drive API, set up the OAuth consent screen as External with yourself as a test user, then create an OAuth client of type **Desktop app**. Publish the consent screen to Production: in test mode Google expires the sign-in after 7 days. The `drive.file` scope doesn't need Google's verification.
+2. **Connect rclone to Google Drive**, with access limited to the files rclone itself creates (`drive.file`), so the token can't read the rest of the Drive. Run `rclone config`, choose `n` (new remote), name it `gdrive`, storage `drive`, paste the client ID and secret, choose scope `drive.file`, and accept the defaults for the rest. A browser window opens to sign in to Google and approve. Answering the prompts keeps the client secret out of shell history, which a `client_secret=…` argument wouldn't.
+
+   rclone keeps the client and its token in `~/.config/rclone/rclone.conf` (mode 600). It isn't in the repo and must never be.
+3. Create the folder and the database: `mkdir ~/KeePassXC`, then make the database in KeePassXC and save it there.
+4. Start the triggers (`./install.sh` already enables them) and run a first backup:
+   ```bash
+   systemctl --user enable --now kdbx-backup.path kdbx-backup.timer
+   kdbx-backup
+   ```
+
+Check it with `journalctl --user -u kdbx-backup.service` and `rclone lsl gdrive:KeePassXC`. To restore, `rclone copy gdrive:KeePassXC/current ~/KeePassXC` (or pick a file from `history`).

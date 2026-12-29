@@ -33,9 +33,9 @@ fi
 unset _lg_theme
 
 # ---------- SSH ----------
-# Bitwarden desktop's SSH agent. Also reaches GUI apps: the display manager starts the
-# session through a zsh login shell, so Plasma and the systemd user manager inherit it.
-export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+# OpenSSH's agent (ssh-agent.socket user unit); KeePassXC adds the GitHub key to it when
+# the database unlocks. GUI apps get the same value from home/.profile.
+export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
 
 # ---------- GPG ----------
 #export GPG_TTY=$(tty)

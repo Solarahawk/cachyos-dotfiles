@@ -34,7 +34,7 @@ There is no test suite or CI. Run the checks that match the files you changed. D
 - **Dormant configs:** `dormant/hypr` (Hyprland, Lua config) and `dormant/noctalia` (an older Noctalia version's config) aren't installed or linked; don't edit them for current work. To use one again, `git mv` it into `config/` and run `./install.sh --link-only`. Their keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the reference for MangoWM's bindings.
 - **zsh:** environment and PATH in `.zshenv` (the desktop session doesn't run zsh: what GUI apps need is repeated in POSIX sh in `home/.profile`, which greetd sources), everything else in the topic files `.zshrc` sources. Load order matters: zsh-vi-mode resets key bindings, so fzf, atuin and `bindings.zsh` must come after `plugins.zsh`.
 - **Themes:** shared ones live in `config/themes/<theme>/<app>/`; app configs link or point there instead of keeping copies.
-- **git:** `config/git/config` is the global config, so `git config --global` edits a tracked, public file: never add credentials or credential helpers. Commits are SSH-signed through Bitwarden's agent, which asks the user to approve each signature; a commit waits until they do.
+- **git:** `config/git/config` is the global config, so `git config --global` edits a tracked, public file: never add credentials or credential helpers. Commits are SSH-signed with a key KeePassXC loads into OpenSSH's agent while its database is unlocked; when it's locked, signing fails and the user has to unlock it.
 
 ## Packages
 
@@ -45,7 +45,7 @@ When a package is installed, add it to the matching section of `packages.txt` or
 ## Boundaries
 
 - "How do I…" questions get an answer with the file and snippet, not an edit. Change config or system settings only when asked to.
-- This repo is public. Never commit tokens, private keys or machine-local files. Tokens come from Bitwarden through `load-tokens` in `config/zsh/bitwarden.zsh`; private SSH keys stay in Bitwarden's agent.
+- This repo is public. Never commit tokens, private keys or machine-local files. Tokens come from Bitwarden through `load-tokens` in `config/zsh/bitwarden.zsh`; the private SSH key is kept in the KeePassXC database, never on disk in the repo.
 - Personal machine only: no work accounts, hosts, tokens or tooling.
 
 ## Git

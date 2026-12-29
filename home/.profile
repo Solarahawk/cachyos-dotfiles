@@ -3,8 +3,9 @@
 # desktop and the apps it starts inherit is set here. Keep it POSIX sh.
 # Terminals get the same values, and the rest, from config/zsh/.zshenv; keep the two in step.
 
-# Bitwarden desktop's SSH agent, for GUI apps that use SSH or sign git commits
-export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+# OpenSSH's agent (ssh-agent.socket user unit), for GUI apps that use SSH or sign git
+# commits; KeePassXC adds the GitHub key to it when the database unlocks
+export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
 
 # User commands: mac-shortcut (MangoWM's Alt shortcuts), game (Steam launch options)
 case ":$PATH:" in
