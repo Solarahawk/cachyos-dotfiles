@@ -85,8 +85,8 @@ eval "$(atuin init zsh)"
 # fzf configuration
 source "$ZDOTDIR/fzf.zsh"
 
-# Bitwarden helpers for API tokens (bwu, bwget, load-tokens)
-source "$ZDOTDIR/bitwarden.zsh"
+# API tokens from the KeePassXC database (load-tokens)
+source "$ZDOTDIR/tokens.zsh"
 
 # Aliases
 source "$ZDOTDIR/aliases.zsh"

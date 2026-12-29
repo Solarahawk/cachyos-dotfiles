@@ -94,7 +94,7 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
    ```
 6. **GitHub CLI:** `gh auth login`. Choose SSH, and don't generate a new key (the key is in KeePassXC and already on GitHub, as both an authentication and a signing key).
    Commits are signed with that key (`config/git/config`), so they need the database unlocked.
-7. **Bitwarden CLI:** `bw login` (once). Then `load-tokens` in any shell that needs API tokens.
+7. **API tokens:** run `load-tokens` in any shell that needs them; it asks for the database password ([API tokens](#api-tokens)).
 
 ## Usage
 
@@ -199,6 +199,17 @@ sudo systemctl enable --now scx_loader.service
 ## Secrets
 
 Never commit tokens. `access-tokens.zsh` and `*.local.zsh` are git-ignored; keep them only on the machine.
+
+### API tokens
+
+`load-tokens` (in `config/zsh/tokens.zsh`) exports API tokens into the current shell, on demand rather than at every shell start. It asks for the KeePassXC master password and reads each token with `keepassxc-cli` from the database file, so the KeePassXC window needn't be open. Each token is an entry in the database's **Tokens** group, titled after its variable (such as `GITHUB_MCP_PAT`), with the token as its password. Keep that group out of the one exposed to the Secret Service, which any program in the session can read without asking.
+
+```bash
+load-tokens                  # every name in KDBX_TOKENS
+load-tokens GITHUB_MCP_PAT   # just these
+```
+
+To add a token, create its entry in **Tokens** and add its name to `KDBX_TOKENS` in `tokens.zsh`. `KDBX_DATABASE` points at `~/KeePassXC/Passwords.kdbx`. Each token takes about a second, since `keepassxc-cli` opens the database once per entry.
 
 ### Secret Service
 

@@ -69,7 +69,7 @@ brave-bin
 mailspring
 obsidian
 
-# Security: Bitwarden desktop (SSH agent) and official CLI (bw)
+# Security: Bitwarden desktop and official CLI (bw), the old vault; nothing in this repo uses them now
 bitwarden
 bitwarden-cli
 # KeePassXC: password database, SSH agent integration, Secret Service provider

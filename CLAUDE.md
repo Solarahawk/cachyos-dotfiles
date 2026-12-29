@@ -45,7 +45,7 @@ When a package is installed, add it to the matching section of `packages.txt` or
 ## Boundaries
 
 - "How do I…" questions get an answer with the file and snippet, not an edit. Change config or system settings only when asked to.
-- This repo is public. Never commit tokens, private keys or machine-local files. Tokens come from Bitwarden through `load-tokens` in `config/zsh/bitwarden.zsh`; the private SSH key is kept in the KeePassXC database, never on disk in the repo.
+- This repo is public. Never commit tokens, private keys or machine-local files. Tokens come from the KeePassXC database through `load-tokens` in `config/zsh/tokens.zsh`; the private SSH key is kept in the KeePassXC database, never on disk in the repo.
 - Personal machine only: no work accounts, hosts, tokens or tooling.
 
 ## Git

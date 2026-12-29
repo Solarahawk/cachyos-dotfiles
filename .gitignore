@@ -4,7 +4,7 @@ access-tokens.zsh
 *.local.zsh
 .env
 
-# SSH: only the config and public keys belong here; private keys live in Bitwarden
+# SSH: only the config and public keys belong here; the private key lives in KeePassXC
 home/.ssh/*
 !home/.ssh/config
 !home/.ssh/*.pub
