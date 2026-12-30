@@ -23,3 +23,9 @@ config/mango/*.backup*
 config/dms/.firstlaunch
 config/dms/.changelog-*
 config/dms/settings.v*.json
+
+# DMS regenerates these color files from its theme whenever it changes; nothing in
+# the repo uses them (mango's config.conf and kitty.conf don't include them)
+config/dms/firefox.css
+config/kitty/dank-*.conf
+config/mango/dms/colors.conf
