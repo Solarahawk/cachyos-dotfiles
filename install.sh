@@ -179,6 +179,11 @@ if ! grep -q -- '-C /etc/greetd/mango.conf' /etc/greetd/config.toml; then
 fi
 DMS_PRIVESC=sudo dms-greeter sync --yes
 
+echo "==> Turning off Bluetooth ERTM, for the Xbox controller"
+# With ERTM on, the Xbox One S controller connects over Bluetooth but never becomes a
+# gamepad (see README: Gaming). Read when the bluetooth module loads: takes effect at reboot.
+sudo install -m 644 "$DOTFILES/system/modprobe.d/bluetooth.conf" /etc/modprobe.d/bluetooth.conf
+
 echo "==> Trusting GitHub's SSH host key"
 add_github_host_key
 
