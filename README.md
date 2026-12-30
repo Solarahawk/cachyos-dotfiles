@@ -46,8 +46,8 @@ Also:
 
 - `packages.txt`: pacman packages to install
 - `Brewfile`: Homebrew packages to install (see Package sources)
-- `install.sh`: installs packages, sets zsh as login shell, adds you to the `gamemode` group, stops the Steam session from taking over autologin, links `config/` and `home/`, sets up the login screen, runs `brew bundle`
-- `system/`: files for `/etc` that `install.sh` copies (not links), because they're read by root or the greeter: `greetd/mango.conf` and `pam.d/greetd` (see Login screen)
+- `install.sh`: installs packages, sets zsh as login shell, adds you to the `gamemode` group, stops the Steam session from taking over autologin, links `config/` and `home/`, sets up the login screen, turns off Bluetooth ERTM for the Xbox controller, runs `brew bundle`
+- `system/`: files for `/etc` that `install.sh` copies (not links), because they're read by root or the greeter: `greetd/mango.conf` and `pam.d/greetd` (see Login screen), and `modprobe.d/bluetooth.conf` (see Gaming: Xbox controller)
 - `docs/laptop-gaming.md`: what we learned about gaming on this laptop, including its overheating fault
 - `docs/planning/`: plans and test logs
 - `dormant/`: configs for apps that aren't installed now, kept for later and **not linked**: `dormant/hypr/` (Hyprland, Lua config) and `dormant/noctalia/` (Noctalia shell) from the previous install. To use one again, `git mv dormant/<app> config/<app>` and run `./install.sh --link-only`.
@@ -195,6 +195,8 @@ sudo systemctl enable --now scx_loader.service
 ```
 
 `Auto` lets lavd balance speed and battery by itself. Check it's running with `scxctl get`.
+
+**Xbox controller over Bluetooth:** the Xbox One S controller (045E:02FD, firmware 9.03) needs Bluetooth's ERTM turned off. With it on, the laptop's MediaTek MT7922 garbles the controller's HID descriptor: it pairs and shows as connected, but no gamepad appears (no `/dev/input/js*`), so Steam can't see it, and `journalctl -k` shows `unbalanced collection at end of report description`. `install.sh` copies `system/modprobe.d/bluetooth.conf` to `/etc/modprobe.d/`, which takes effect at boot (`cat /sys/module/bluetooth/parameters/disable_ertm` prints `Y`). To fix it without rebooting, `echo Y | sudo tee /sys/module/bluetooth/parameters/disable_ertm`, then remove the controller (`bluetoothctl remove <address>`) and pair it again: the setting only applies to new connections. It's global and an undocumented kernel toggle, so suspect it first if another Bluetooth device misbehaves. Source: the ArchWiki's [Gamepad: ERTM](https://wiki.archlinux.org/title/Gamepad#ERTM).
 
 ## Secrets
 
