@@ -2,7 +2,7 @@
 # One per line; '#' starts a comment.
 
 # Desktop: MangoWM + DMS (Wayland). DMS is Dux Modular Shell, formerly DankMaterialShell:
-# bar, launcher, notifications, lock screen. The CachyOS installer's Mango option installs
+# launcher, notifications, lock screen; Waybar is the bar. The CachyOS installer's Mango option installs
 # cachyos-mango-noctalia (Noctalia) instead; README "Switching from Noctalia" removes it.
 # The rest is what that meta package brought that this desktop still uses.
 mangowm
@@ -12,6 +12,8 @@ dux-shell
 dux-greeter
 # matugen: Material You palette generator; DMS's theme color picker (wallpaper/custom colors) runs it.
 matugen
+# waybar: the top bar in place of DMS's (its mango/workspaces module labels tags with their keys).
+waybar
 wlr-randr
 wl-clipboard
 wtype

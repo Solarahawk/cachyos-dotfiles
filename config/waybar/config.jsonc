@@ -1,0 +1,82 @@
+// Waybar: the top bar, in place of DMS's own bar (turned off in DMS's settings).
+// DMS still runs for the launcher (Super+Space), control center (Super+A),
+// notifications and lock screen; the buttons here open its panels with the same
+// `dms ipc call …` commands as config/mango/cfg/keybinds.conf. Started from config/mango/cfg/autostart.conf.
+// Options: `man waybar` and `man waybar-<module>` (e.g. waybar-mango-workspaces).
+{
+  "layer": "top",
+  "position": "top",
+  "spacing": 4,
+
+  "modules-left": ["mango/workspaces"],
+  "modules-right": [
+    "tray",
+    "cpu",
+    "memory",
+    "battery",
+    "custom/notifications",
+    "clock"
+  ],
+
+  // Each tag is labelled with the key that views it: Super+<label>, and
+  // Super+Shift+<label> moves the focused window there. Keep these in step with
+  // the view/tag bindings in config/mango/cfg/keybinds.conf.
+  "mango/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "1",
+      "2": "2",
+      "3": "Q",
+      "4": "W",
+      "5": "X",
+      "6": "C",
+      "7": "B",
+      "8": "N",
+      "9": "M"
+    },
+    // Show only tags that have windows, plus the one being viewed.
+    "hide-empty": true,
+    "on-click": "activate",
+    "on-click-right": "toggle",
+    "overview-label": "Overview"
+  },
+
+  "clock": {
+    // Time only, 12-hour (09:41 PM): C++ chrono formatting has no way to drop the
+    // leading zero. Hover shows the calendar for the date.
+    "format": "{:%I:%M %p}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "on-click": "dms ipc call dash toggle \"\""
+  },
+
+  "tray": {
+    "spacing": 8
+  },
+
+  "cpu": {
+    "format": "󰍛 {usage}%",
+    "interval": 5,
+    "on-click": "dms ipc call processlist focusOrToggle"
+  },
+
+  "memory": {
+    "format": "󰘚 {used:0.1f}G",
+    "interval": 5,
+    "on-click": "dms ipc call processlist focusOrToggle"
+  },
+
+  "battery": {
+    "states": { "warning": 25, "critical": 10 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "tooltip-format": "{timeTo}"
+  },
+
+  "custom/notifications": {
+    "format": "󰂚",
+    "tooltip-format": "Notifications (Super+Ctrl+N)",
+    "on-click": "dms ipc call notifications toggle"
+  }
+}
