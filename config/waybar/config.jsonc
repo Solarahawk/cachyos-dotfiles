@@ -1,6 +1,6 @@
 // Waybar: the top bar, in place of DMS's own bar (turned off in DMS's settings).
-// DMS still runs for the launcher, notifications, control center and lock screen;
-// the buttons here open those panels with the same `dms ipc call …` commands as
+// DMS still runs for the launcher (Super+Space), notifications, control center and
+// lock screen; the buttons here open those panels with the same `dms ipc call …` commands as
 // config/mango/cfg/keybinds.conf. Started from config/mango/cfg/autostart.conf.
 // Options: `man waybar` and `man waybar-<module>` (e.g. waybar-mango-workspaces).
 {
@@ -8,7 +8,7 @@
   "position": "top",
   "spacing": 4,
 
-  "modules-left": ["custom/launcher", "mango/workspaces"],
+  "modules-left": ["mango/workspaces"],
   "modules-center": ["clock"],
   "modules-right": [
     "tray",
@@ -18,12 +18,6 @@
     "custom/notifications",
     "custom/control-center"
   ],
-
-  "custom/launcher": {
-    "format": "󰣇",
-    "tooltip-format": "Launcher (Super+Space)",
-    "on-click": "dms ipc call spotlight toggle"
-  },
 
   // Each tag is labelled with the key that views it: Super+<label>, and
   // Super+Shift+<label> moves the focused window there. Keep these in step with

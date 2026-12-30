@@ -19,7 +19,6 @@ window#waybar {
   color: @fg;
 }
 
-#custom-launcher,
 #clock,
 #tray,
 #cpu,
@@ -28,10 +27,6 @@ window#waybar {
 #custom-notifications,
 #custom-control-center {
   padding: 0 10px;
-}
-
-#custom-launcher {
-  color: @accent;
 }
 
 /* Tags: hotkey letters; the viewed tag is filled, empty tags are dimmed. */
