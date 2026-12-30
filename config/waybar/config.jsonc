@@ -1,7 +1,7 @@
 // Waybar: the top bar, in place of DMS's own bar (turned off in DMS's settings).
-// DMS still runs for the launcher (Super+Space), notifications, control center and
-// lock screen; the buttons here open those panels with the same `dms ipc call …` commands as
-// config/mango/cfg/keybinds.conf. Started from config/mango/cfg/autostart.conf.
+// DMS still runs for the launcher (Super+Space), control center (Super+A),
+// notifications and lock screen; the buttons here open its panels with the same
+// `dms ipc call …` commands as config/mango/cfg/keybinds.conf. Started from config/mango/cfg/autostart.conf.
 // Options: `man waybar` and `man waybar-<module>` (e.g. waybar-mango-workspaces).
 {
   "layer": "top",
@@ -9,14 +9,13 @@
   "spacing": 4,
 
   "modules-left": ["mango/workspaces"],
-  "modules-center": ["clock"],
   "modules-right": [
     "tray",
     "cpu",
     "memory",
     "battery",
     "custom/notifications",
-    "custom/control-center"
+    "clock"
   ],
 
   // Each tag is labelled with the key that views it: Super+<label>, and
@@ -43,7 +42,9 @@
   },
 
   "clock": {
-    "format": "{:%a %b %d  %H:%M}",
+    // Time only, 12-hour (09:41 PM): C++ chrono formatting has no way to drop the
+    // leading zero. Hover shows the calendar for the date.
+    "format": "{:%I:%M %p}",
     "tooltip-format": "<tt>{calendar}</tt>",
     "on-click": "dms ipc call dash toggle \"\""
   },
@@ -77,11 +78,5 @@
     "format": "󰂚",
     "tooltip-format": "Notifications (Super+Ctrl+N)",
     "on-click": "dms ipc call notifications toggle"
-  },
-
-  "custom/control-center": {
-    "format": "󰒓",
-    "tooltip-format": "Control center (Super+A)",
-    "on-click": "dms ipc call control-center toggle"
   }
 }
