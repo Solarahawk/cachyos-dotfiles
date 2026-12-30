@@ -1,0 +1,75 @@
+/* Waybar colors: Monokai Charcoal Ember, as in
+   config/themes/monokai-charcoal-ember/kitty/monokai-charcoal-ember.conf. */
+@define-color bg #000c18;
+@define-color surface #101010;
+@define-color fg #f1f1f1;
+@define-color dim #787878;
+@define-color accent #e96401;
+@define-color warning #f9b031;
+@define-color critical #f43f1a;
+
+* {
+  font-family: "JetBrains Mono", "FantasqueSansM Nerd Font", sans-serif;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: @bg;
+  color: @fg;
+}
+
+#custom-launcher,
+#clock,
+#tray,
+#cpu,
+#memory,
+#battery,
+#custom-notifications,
+#custom-control-center {
+  padding: 0 10px;
+}
+
+#custom-launcher {
+  color: @accent;
+}
+
+/* Tags: hotkey letters; the viewed tag is filled, empty tags are dimmed. */
+#workspaces button {
+  padding: 0 8px;
+  color: @fg;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+#workspaces button.empty {
+  color: @dim;
+}
+
+#workspaces button.active {
+  color: @bg;
+  background: @accent;
+}
+
+#workspaces button.urgent {
+  color: @bg;
+  background: @critical;
+}
+
+#workspaces button:hover {
+  background: @surface;
+  box-shadow: none;
+}
+
+#workspaces button.active:hover {
+  background: @accent;
+}
+
+#battery.warning:not(.charging) {
+  color: @warning;
+}
+
+#battery.critical:not(.charging) {
+  color: @critical;
+}

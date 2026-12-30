@@ -1,0 +1,91 @@
+// Waybar: the top bar, in place of DMS's own bar (turned off in DMS's settings).
+// DMS still runs for the launcher, notifications, control center and lock screen;
+// the buttons here open those panels with the same `dms ipc call …` commands as
+// config/mango/cfg/keybinds.conf. Started from config/mango/cfg/autostart.conf.
+// Options: `man waybar` and `man waybar-<module>` (e.g. waybar-mango-workspaces).
+{
+  "layer": "top",
+  "position": "top",
+  "spacing": 4,
+
+  "modules-left": ["custom/launcher", "mango/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": [
+    "tray",
+    "cpu",
+    "memory",
+    "battery",
+    "custom/notifications",
+    "custom/control-center"
+  ],
+
+  "custom/launcher": {
+    "format": "󰣇",
+    "tooltip-format": "Launcher (Super+Space)",
+    "on-click": "dms ipc call spotlight toggle"
+  },
+
+  // Each tag is labelled with the key that views it: Super+<label>, and
+  // Super+Shift+<label> moves the focused window there. Keep these in step with
+  // the view/tag bindings in config/mango/cfg/keybinds.conf.
+  "mango/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "1": "1",
+      "2": "2",
+      "3": "Q",
+      "4": "W",
+      "5": "X",
+      "6": "C",
+      "7": "B",
+      "8": "N",
+      "9": "M"
+    },
+    "on-click": "activate",
+    "on-click-right": "toggle",
+    "overview-label": "Overview"
+  },
+
+  "clock": {
+    "format": "{:%a %b %d  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "on-click": "dms ipc call dash toggle \"\""
+  },
+
+  "tray": {
+    "spacing": 8
+  },
+
+  "cpu": {
+    "format": "󰍛 {usage}%",
+    "interval": 5,
+    "on-click": "dms ipc call processlist focusOrToggle"
+  },
+
+  "memory": {
+    "format": "󰘚 {used:0.1f}G",
+    "interval": 5,
+    "on-click": "dms ipc call processlist focusOrToggle"
+  },
+
+  "battery": {
+    "states": { "warning": 25, "critical": 10 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%",
+    "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+    "tooltip-format": "{timeTo}"
+  },
+
+  "custom/notifications": {
+    "format": "󰂚",
+    "tooltip-format": "Notifications (Super+Ctrl+N)",
+    "on-click": "dms ipc call notifications toggle"
+  },
+
+  "custom/control-center": {
+    "format": "󰒓",
+    "tooltip-format": "Control center (Super+A)",
+    "on-click": "dms ipc call control-center toggle"
+  }
+}
