@@ -35,6 +35,8 @@
       "8": "N",
       "9": "M"
     },
+    // Show only tags that have windows, plus the one being viewed.
+    "hide-empty": true,
     "on-click": "activate",
     "on-click-right": "toggle",
     "overview-label": "Overview"
