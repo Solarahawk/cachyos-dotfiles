@@ -1,9 +1,17 @@
-/* Waybar colors: Monokai Charcoal Ember, as in
-   config/themes/monokai-charcoal-ember/kitty/monokai-charcoal-ember.conf. */
+/* Waybar, styled to match DMS's panels and the bar DMS would draw (widget style
+   "pills"). Colors come from DMS's Ember theme,
+   config/themes/monokai-charcoal-ember/dms/theme.json:
+   - bg: surface, what DMS's panels sit on
+   - card: surfaceContainer, the fill DMS gives widgets and cards
+   - hover: DMS's widget hover, card blended 10% toward primary
+   Corner radii follow DMS's radius setting (radiusStrength 25, so half its base
+   sizes): 6px for the pills, 4px for the tag buttons inside them. */
 @define-color bg #000c18;
-@define-color surface #101010;
+@define-color card #11191f;
+@define-color hover #27201c;
 @define-color fg #f1f1f1;
 @define-color dim #787878;
+@define-color border #3b3a32;
 @define-color accent #e96401;
 @define-color warning #f9b031;
 @define-color critical #f43f1a;
@@ -19,13 +27,40 @@ window#waybar {
   color: @fg;
 }
 
+/* Bar edges: the same 4px gap DMS leaves between widgets (spacing in config.jsonc) */
+.modules-left {
+  margin-left: 4px;
+}
+
+.modules-right {
+  margin-right: 4px;
+}
+
+/* Each module is a pill on the card color, like DMS's bar widgets. Padding 8px is
+   DMS's widgetPadding; the 3px above and below leaves the bar's coal around them. */
+#workspaces,
 #clock,
 #tray,
 #cpu,
 #memory,
 #battery,
 #custom-notifications {
-  padding: 0 10px;
+  background: @card;
+  border-radius: 6px;
+  margin: 3px 0;
+}
+
+#clock,
+#tray,
+#cpu,
+#memory,
+#battery,
+#custom-notifications {
+  padding: 0 8px;
+}
+
+#workspaces {
+  padding: 2px;
 }
 
 /* Tags: hotkey letters; the viewed tag is filled. Empty tags are hidden (hide-empty
@@ -35,7 +70,7 @@ window#waybar {
   color: @fg;
   background: transparent;
   border: none;
-  border-radius: 0;
+  border-radius: 4px;
 }
 
 #workspaces button.empty {
@@ -53,12 +88,19 @@ window#waybar {
 }
 
 #workspaces button:hover {
-  background: @surface;
+  background: @hover;
   box-shadow: none;
 }
 
 #workspaces button.active:hover {
   background: @accent;
+}
+
+#clock:hover,
+#cpu:hover,
+#memory:hover,
+#custom-notifications:hover {
+  background: @hover;
 }
 
 #battery.warning:not(.charging) {
@@ -67,4 +109,15 @@ window#waybar {
 
 #battery.critical:not(.charging) {
   color: @critical;
+}
+
+/* Tooltips look like DMS's panels: coal with a thin border */
+tooltip {
+  background: @bg;
+  border: 1px solid @border;
+  border-radius: 6px;
+}
+
+tooltip label {
+  color: @fg;
 }
