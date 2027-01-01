@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Make Qt and KDE apps (Dolphin and the like) use the colors DMS generates from its theme.
+# Run it after pressing "Apply Qt colors" in DMS's Settings, and again whenever you press
+# that button, which undoes step 1.
+#
+# 1. DMS's button points qt6ct at DankMatugen.colors, a KDE color scheme that plain qt6ct
+#    can't read (only the AUR's qt6ct-kde can), so Qt fell back to its light palette.
+#    qt6ct gets DMS's palette in its own format instead, which DMS also keeps up to date.
+# 2. Dolphin's own color scheme setting, left over from Noctalia, overrode the one DMS
+#    sets in kdeglobals. It's removed, so Dolphin follows kdeglobals.
+# 3. kdeglobals' color groups are replaced with DankMatugen's, for KDE apps that read
+#    colors from kdeglobals directly.
+#
+# Changes only files outside this repo. Needs kwriteconfig6 (kconfig, which Dolphin pulls in).
+set -euo pipefail
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+scheme="${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/DankMatugen.colors"
+palette="$config/qt6ct/colors/matugen.conf"
+
+for f in "$scheme" "$palette"; do
+  if [[ ! -f $f ]]; then
+    echo "dms-qt-colors: $f is missing; press \"Apply Qt colors\" in DMS's Settings first" >&2
+    exit 1
+  fi
+done
+
+# 1. qt6ct
+kwriteconfig6 --file "$config/qt6ct/qt6ct.conf" --group Appearance --key color_scheme_path "$palette"
+
+# 2. Dolphin
+kwriteconfig6 --file "$config/dolphinrc" --group UiSettings --key ColorScheme --delete
+
+# 3. kdeglobals: each "[Group]" or "[Group][Subgroup]" line, then its key=value lines
+groups=()
+while IFS= read -r line; do
+  if [[ $line =~ ^\[.*\]$ ]]; then
+    groups=()
+    rest=$line
+    while [[ $rest =~ ^\[([^]]+)\](.*)$ ]]; do
+      groups+=(--group "${BASH_REMATCH[1]}")
+      rest=${BASH_REMATCH[2]}
+    done
+    continue
+  fi
+  # [KDE] holds Plasma's contrast setting, not colors
+  [[ ${#groups[@]} -eq 0 || ${groups[1]} == KDE || $line != *=* ]] && continue
+  kwriteconfig6 --file "$config/kdeglobals" "${groups[@]}" --key "${line%%=*}" "${line#*=}"
+done <"$scheme"
+
+echo "Qt and KDE colors now follow DMS's theme; restart open Qt apps to see them."

@@ -8,8 +8,8 @@
 export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
 
 # Qt apps (Dolphin and the like) take their style and colors from qt6ct. DMS's
-# "Apply Qt colors" points qt6ct and kdeglobals at the color scheme it generates from its
-# theme (Monokai Charcoal Ember), so Qt apps follow DMS's theme.
+# "Apply Qt colors" followed by dms-qt-colors (home/.local/bin) points qt6ct and
+# kdeglobals at the colors DMS generates from its theme (Monokai Charcoal Ember).
 export QT_QPA_PLATFORMTHEME=qt6ct
 
 # User commands: mac-shortcut (MangoWM's Alt shortcuts), game (Steam launch options)

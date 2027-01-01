@@ -34,6 +34,7 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `config/gamemode.ini` | `~/.config/gamemode.ini` | gamemode while a game runs: higher priority, GPU clocks and CPU governor left on automatic (see Gaming) |
 | `home/.local/bin/game` | `~/.local/bin/game` | Game launcher used in Steam launch options (see Gaming) |
 | `home/.local/bin/mac-shortcut` | `~/.local/bin/mac-shortcut` | Sends Ctrl+key (Ctrl+Shift+key in terminals) to the focused window with `wtype`; MangoWM's Alt shortcuts call it (see MangoWM) |
+| `home/.local/bin/dms-qt-colors` | `~/.local/bin/dms-qt-colors` | Points qt6ct, Dolphin and `kdeglobals` at the colors DMS generates from its theme; run after DMS's "Apply Qt colors" (see Theme) |
 | `home/.local/bin/mango-prev-tag` | `~/.local/bin/mango-prev-tag` | Goes back to the previous MangoWM tag; Super+Tab calls it (see MangoWM) |
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
 | `home/.local/bin/secrets-to-keepassxc` | `~/.local/bin/secrets-to-keepassxc` | One-time move of GNOME Keyring's items into KeePassXC's Secret Service; `--list` shows the provider and its items (see [Secret Service](#secret-service)) |
@@ -141,7 +142,7 @@ The desktop uses Monokai Charcoal Ember, not colors from the wallpaper:
 - **DMS:** the custom theme `config/themes/monokai-charcoal-ember/dms/theme.json`, chosen under Settings → Theme & Colors → Custom. DMS reloads it when the file changes. `dms-greeter sync` passes it on to the login screen.
 - **MangoWM:** border and root colors in `cfg/appearance.conf`. DMS's `dms/colors.conf` isn't sourced.
 - **Waybar:** `config/waybar/style.css`, with the same surfaces and corner radii as DMS's panels. Waybar doesn't reload its style by itself: run `pkill -USR2 waybar` after an edit.
-- **GTK and Qt apps:** DMS generates their colors from its theme (`dank-colors.css` in `~/.config/gtk-3.0` and `gtk-4.0`, and a `DankMatugen` Qt color scheme), and regenerates them whenever the theme changes. On a fresh install, press **Apply GTK colors** and **Apply Qt colors** once in DMS's Settings (the GTK & Qt card): they point `gtk.css`, `qt6ct.conf` and `kdeglobals` at those files. Qt apps read qt6ct only with `QT_QPA_PLATFORMTHEME=qt6ct`, set in `home/.profile`. These generated files aren't tracked, because DMS rewrites them.
+- **GTK and Qt apps:** DMS generates their colors from its theme (`dank-colors.css` in `~/.config/gtk-3.0` and `gtk-4.0`, a qt6ct palette in `~/.config/qt6ct/colors/matugen.conf`, and a `DankMatugen` KDE color scheme), and regenerates them whenever the theme changes. On a fresh install, press **Apply GTK colors** and **Apply Qt colors** once in DMS's Settings (the GTK & Qt card), then run `dms-qt-colors`. DMS's Qt button points qt6ct at the KDE scheme, which plain qt6ct can't read (only the AUR's qt6ct-kde can), so Qt apps came out light with unreadable text. The script points qt6ct at DMS's qt6ct palette instead, removes Dolphin's own color scheme setting so it follows `kdeglobals`, and copies the scheme's colors into `kdeglobals`. Press the Qt button again and the script must run again. Qt apps read qt6ct only with `QT_QPA_PLATFORMTHEME=qt6ct`, set in `home/.profile`. These generated files aren't tracked, because DMS rewrites them.
 
 ### Login screen
 
