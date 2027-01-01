@@ -1,0 +1,47 @@
+{
+  "name": "Monokai Charcoal Ember",
+
+  "primary": "#e96401",
+  "primaryText": "#000c18",
+  "primaryContainer": "#6b340d",
+  "onPrimaryContainer": "#ffffff",
+
+  "secondary": "#f9b031",
+  "secondaryContainer": "#534320",
+  "onSecondaryContainer": "#ffffff",
+  "surfaceTint": "#e96401",
+
+  "background": "#000c18",
+  "backgroundText": "#f1f1f1",
+  "surface": "#000c18",
+  "surfaceText": "#f1f1f1",
+  "surfaceVariant": "#252928",
+  "surfaceVariantText": "#cfcfc2",
+  "surfaceContainerLowest": "#00070f",
+  "surfaceContainerLow": "#07121b",
+  "surfaceContainer": "#11191f",
+  "surfaceContainerHigh": "#1e2325",
+  "surfaceContainerHighest": "#2c2f2c",
+
+  "outline": "#787878",
+  "outlineVariant": "#3b3a32",
+  "inverseSurface": "#f1f1f1",
+  "inverseOnSurface": "#000c18",
+
+  "error": "#f43f1a",
+  "warning": "#f9b031",
+  "info": "#5ccaef",
+
+  "accents": {
+    "red": "#f43f1a",
+    "orange": "#e96401",
+    "yellow": "#f9b031",
+    "green": "#98d800",
+    "teal": "#43b9d8",
+    "blue": "#5ccaef",
+    "purple": "#a57fff",
+    "pink": "#ab395b"
+  },
+
+  "matugen_type": "scheme-fidelity"
+}

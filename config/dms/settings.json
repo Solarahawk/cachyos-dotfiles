@@ -27,8 +27,8 @@
   "batteryMonitorTimeout": 120,
   "batterySuspendTimeout": 300,
   "batterySuspendBehavior": 2,
-  "currentThemeName": "dynamic",
-  "currentThemeCategory": "registry",
+  "currentThemeName": "custom",
+  "currentThemeCategory": "custom",
   "radiusStrength": 25,
   "radiusMode": "scale",
   "floatingWindowTitleBars": true,
@@ -232,5 +232,6 @@
   "interfaceStyle": "expressive",
   "focusRingWidth": 1,
   "matugenSpec": "dms",
-  "matugenSurfaceTint": "high"
+  "matugenSurfaceTint": "high",
+  "customThemeFile": "/home/nrollins/.config/themes/monokai-charcoal-ember/dms/theme.json"
 }
