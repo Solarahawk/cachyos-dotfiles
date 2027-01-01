@@ -7,6 +7,11 @@
 # commits; KeePassXC adds the GitHub key to it when the database unlocks
 export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
 
+# Qt apps (Dolphin and the like) take their style and colors from qt6ct. DMS's
+# "Apply Qt colors" points qt6ct and kdeglobals at the color scheme it generates from its
+# theme (Monokai Charcoal Ember), so Qt apps follow DMS's theme.
+export QT_QPA_PLATFORMTHEME=qt6ct
+
 # User commands: mac-shortcut (MangoWM's Alt shortcuts), game (Steam launch options)
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ;;

@@ -134,6 +134,15 @@ To bring an existing app config into the repo instead of replacing it, move its 
 - **Reference:** [MangoWM docs](https://mangowm.github.io/docs/wm/). The dormant Hyprland keybind scheme (Super+letter workspaces, H/J/K/L focus, Left Alt as macOS Cmd via `macShortcut()` in `dormant/hypr/config/binds.lua`) is the model for customizing the bindings.
 - The old Noctalia config in `dormant/noctalia/` is from an earlier Noctalia version.
 
+### Theme
+
+The desktop uses Monokai Charcoal Ember, not colors from the wallpaper:
+
+- **DMS:** the custom theme `config/themes/monokai-charcoal-ember/dms/theme.json`, chosen under Settings → Theme & Colors → Custom. DMS reloads it when the file changes. `dms-greeter sync` passes it on to the login screen.
+- **MangoWM:** border and root colors in `cfg/appearance.conf`. DMS's `dms/colors.conf` isn't sourced.
+- **Waybar:** `config/waybar/style.css`, with the same surfaces and corner radii as DMS's panels. Waybar doesn't reload its style by itself: run `pkill -USR2 waybar` after an edit.
+- **GTK and Qt apps:** DMS generates their colors from its theme (`dank-colors.css` in `~/.config/gtk-3.0` and `gtk-4.0`, and a `DankMatugen` Qt color scheme), and regenerates them whenever the theme changes. On a fresh install, press **Apply GTK colors** and **Apply Qt colors** once in DMS's Settings (the GTK & Qt card): they point `gtk.css`, `qt6ct.conf` and `kdeglobals` at those files. Qt apps read qt6ct only with `QT_QPA_PLATFORMTHEME=qt6ct`, set in `home/.profile`. These generated files aren't tracked, because DMS rewrites them.
+
 ### Login screen
 
 DMS's greeter (`dux-greeter`, command `dms-greeter`) replaces SDDM: a [greetd](https://github.com/kennylevinsen/greetd) login screen that looks like DMS's lock screen and uses its theme and wallpaper. `install.sh` sets it up; by hand it's:
