@@ -76,7 +76,7 @@ bitwarden
 bitwarden-cli
 # KeePassXC: password database, SSH agent integration, Secret Service provider
 keepassxc
-# rclone: backs up the KeePassXC folder to Google Drive (home/.local/bin/kdbx-backup)
+# rclone: syncs the KeePassXC folder with Google Drive (home/.local/bin/kdbx-sync)
 rclone
 
 # Gaming. cachyos-gaming-meta pulls in proton-cachyos-slr, umu-launcher, wine and winetricks;

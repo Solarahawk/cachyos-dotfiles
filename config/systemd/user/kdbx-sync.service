@@ -1,0 +1,11 @@
+# Sync the KeePassXC folder with Google Drive both ways (see ~/.local/bin/kdbx-sync).
+# Skipped until the folder exists and rclone has a config, so a fresh install can
+# enable it before either is set up; the script itself waits for a first --resync.
+[Unit]
+Description=Sync KeePassXC databases with Google Drive
+ConditionPathIsDirectory=%h/KeePassXC
+ConditionPathExists=%h/.config/rclone/rclone.conf
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/kdbx-sync

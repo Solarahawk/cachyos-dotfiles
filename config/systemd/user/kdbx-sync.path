@@ -1,0 +1,11 @@
+# Run kdbx-sync.service whenever a file in ~/KeePassXC is written or replaced
+# (KeePassXC saves by writing a temporary file and renaming it over the database).
+[Unit]
+Description=Sync KeePassXC databases with Google Drive when they change
+
+[Path]
+PathChanged=%h/KeePassXC
+Unit=kdbx-sync.service
+
+[Install]
+WantedBy=default.target

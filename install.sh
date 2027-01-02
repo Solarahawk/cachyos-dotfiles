@@ -156,14 +156,15 @@ mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/zsh" "${XDG_CACHE_HOME:-$HOME/.c
 
 link_dotfiles
 
-echo "==> Enabling the SSH agent and the KeePassXC backup; handing secrets to KeePassXC"
+echo "==> Enabling the SSH agent and the KeePassXC sync; handing secrets to KeePassXC"
 # OpenSSH's agent, at the SSH_AUTH_SOCK that .profile and .zshenv set; KeePassXC adds the
-# GitHub key to it. The backup runs when ~/KeePassXC changes and daily; it's skipped
-# until that folder and rclone's Google Drive remote exist (see README: KeePassXC backup).
+# GitHub key to it. The Google Drive sync runs when ~/KeePassXC changes and every 5 minutes;
+# it's skipped until that folder, rclone's Google Drive remote and a first
+# 'kdbx-sync --resync' exist (see README: KeePassXC sync).
 # KeePassXC provides the Secret Service, so GNOME Keyring's socket is masked; the
 # D-Bus override in home/.local/share/dbus-1/services starts KeePassXC instead.
 systemctl --user daemon-reload
-systemctl --user enable ssh-agent.socket kdbx-backup.path kdbx-backup.timer
+systemctl --user enable ssh-agent.socket kdbx-sync.path kdbx-sync.timer
 systemctl --user mask gnome-keyring-daemon.socket
 
 echo "==> Setting up the DMS login screen (greetd)"

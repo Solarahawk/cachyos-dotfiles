@@ -39,8 +39,8 @@ Other folders in `~/.config` are left alone; only what's in the repo is linked. 
 | `home/.local/bin/power-log` | `~/.local/bin/power-log` | Records heat and power readings, to diagnose sudden power-offs (see Gaming) |
 | `home/.local/bin/secrets-to-keepassxc` | `~/.local/bin/secrets-to-keepassxc` | One-time move of GNOME Keyring's items into KeePassXC's Secret Service; `--list` shows the provider and its items (see [Secret Service](#secret-service)) |
 | `home/.local/share/dbus-1/services/org.freedesktop.secrets.service` | `~/.local/share/dbus-1/services/…` | Makes D-Bus start KeePassXC, not GNOME Keyring, when an app asks for the Secret Service. Only the file is linked; the folders stay real |
-| `home/.local/bin/kdbx-backup` | `~/.local/bin/kdbx-backup` | Copies the KeePassXC databases in `~/KeePassXC` to Google Drive with rclone (see [KeePassXC backup](#keepassxc-backup)) |
-| `config/systemd/user/` | `~/.config/systemd/user/…` | User services: `kdbx-backup.path` and `kdbx-backup.timer` run `kdbx-backup` when the database changes and daily. Only the unit files are linked: `~/.config/systemd/user` stays a real folder, because `systemctl --user enable` and `mask` write their links there |
+| `home/.local/bin/kdbx-sync` | `~/.local/bin/kdbx-sync` | Syncs the KeePassXC databases in `~/KeePassXC` with Google Drive both ways, with rclone bisync (see [KeePassXC sync](#keepassxc-sync)) |
+| `config/systemd/user/` | `~/.config/systemd/user/…` | User services: `kdbx-sync.path` and `kdbx-sync.timer` run `kdbx-sync` when the database changes and every 5 minutes. Only the unit files are linked: `~/.config/systemd/user` stays a real folder, because `systemctl --user enable` and `mask` write their links there |
 | `home/.local/share/applications/com.anthropic.Claude.desktop`, `Mailspring.desktop` | `~/.local/share/applications/…` | Launcher overrides that start Claude Desktop and Mailspring with `--password-store=gnome-libsecret`, so they keep secrets in the Secret Service (KeePassXC): Electron doesn't recognize `XDG_CURRENT_DESKTOP=mango` and otherwise stores them unencrypted. Terminal launches get the flag from aliases in `config/zsh/aliases.zsh`. Claude Desktop rewrites the file whenever its text contains `X-Claude-Generated=true`, even in a comment, and its write renames a temp file over the stow link. So keep that string out of the override, or `./install.sh --dry-run` will show a file to back up. Claude generates its actions from `/usr/share/applications/com.anthropic.Claude.desktop` and its own settings (Show Main Window appears only in some setups). Copy new actions in by hand after an update |
 | `config/obsidian/user-flags.conf` | `~/.config/obsidian/user-flags.conf` | The same flag for Obsidian, read by its launcher script. `~/.config/obsidian` holds Obsidian's app data, so it stays a real folder and only this file is linked |
 
@@ -82,14 +82,14 @@ On a fresh CachyOS install (choose Mango as the desktop in the installer; it ins
    ```bash
    cd ~/dotfiles && ./install.sh --dry-run && ./install.sh
    ```
-   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), enables OpenSSH's agent socket and the KeePassXC backup units, masks GNOME Keyring's socket (KeePassXC provides the Secret Service), installs Homebrew and the `Brewfile`.
+   This installs the pacman packages, sets zsh as login shell, adds you to the `gamemode` group (so gamemode can raise a game's priority), masks `cachyos-gamescope-autologin.service` (so the login screen keeps your session choice instead of switching to the Steam session), backs up conflicting defaults and links `config/` and `home/`, switches the login screen from SDDM to DMS's greeter, adds GitHub's SSH host key (after checking its fingerprint), enables OpenSSH's agent socket and the KeePassXC sync units, masks GNOME Keyring's socket (KeePassXC provides the Secret Service), installs Homebrew and the `Brewfile`.
 3. **Reboot**, so the new login screen starts and zsh is the login shell. greetd sources `~/.profile` (`home/.profile`) with `/bin/sh` before starting MangoWM, since the session doesn't start through zsh. That puts `SSH_AUTH_SOCK` (OpenSSH's agent) and `~/.local/bin` in the desktop's environment, so GUI apps, MangoWM's Alt shortcuts and Steam's `game` launcher get them. Terminals get them from `config/zsh/.zshenv`.
 4. **KeePassXC and the SSH key:** download the database from `KeePassXC/current/` on drive.google.com into `~/KeePassXC/` (mode 700) and open it in KeePassXC. In **Tools → Settings → SSH Agent**, turn on **Enable SSH Agent integration**; the **GitHub SSH key** entry then adds the key whenever the database unlocks. In **Tools → Settings → Secret Service Integration**, turn on the integration; the database already exposes the group where apps keep their secrets ([Secret Service](#secret-service)). Check it:
    ```bash
    ssh-add -l                # should list "Github - tardis"
    ssh -T git@github.com     # should say "Hi Solarahawk!"
    ```
-   Then reconnect the backup ([KeePassXC backup](#keepassxc-backup), step 2; the OAuth client already exists).
+   Then reconnect the sync ([KeePassXC sync](#keepassxc-sync), steps 2–4; the OAuth client already exists).
 5. **Switch the repo to SSH:**
    ```bash
    git -C ~/dotfiles remote set-url origin git@github.com:Solarahawk/cachyos-dotfiles.git
@@ -250,23 +250,25 @@ To replace the key:
 3. Attach the private key to the entry and point its SSH Agent settings at the attachment.
 4. On github.com/settings/keys, add the public key twice: as an **Authentication Key** and as a **Signing Key**.
 
-### KeePassXC backup
+### KeePassXC sync
 
-The KeePassXC databases live in `~/KeePassXC`. `kdbx-backup` copies every `*.kdbx` file there to `gdrive:KeePassXC/current` on Google Drive; the copy an upload replaces moves to `gdrive:KeePassXC/history` with a timestamp, and nothing on Drive is ever deleted. Only `*.kdbx` files are uploaded, so a key file kept in the folder stays local. Google never sees inside the database: it's encrypted before it leaves the machine.
+The KeePassXC databases live in `~/KeePassXC`, and the same files are in `KeePassXC/current` on Google Drive, where another computer opens them through Google Drive for desktop. `kdbx-sync` keeps the two in step both ways with `rclone bisync`: a database saved on the other computer comes down, one saved here goes up. Only `*.kdbx` files take part, so a key file kept in the folder stays local. Google never sees inside the database: it's encrypted before it leaves the machine.
 
-`kdbx-backup.path` runs it whenever a file in the folder is saved, `kdbx-backup.timer` once a day (catching up after the laptop was off). Both stay idle until the folder and rclone's config exist.
+Nothing is lost when a sync replaces a copy: Drive's copy moves to `KeePassXC/history`, this machine's to `~/.local/state/kdbx-sync/replaced`, each with a timestamp. If both sides changed since the last sync, the newer copy keeps the name and the other stays beside it as `Passwords.conflict1.kdbx` (on both sides), with a desktop notification. Open the database, use **Database → Merge from database** on that file, save, then delete the conflict file. KeePassXC reloads an open database by itself when a sync replaces it (unless it has unsaved changes; then it offers to merge).
+
+`kdbx-sync.path` runs it whenever a file in the folder is saved, `kdbx-sync.timer` every 5 minutes to pick up the other computer's saves. Both stay idle until the folder and rclone's config exist, and the script does nothing until its first `--resync`. It refuses to run if either side has no database at all, or if rclone's remote still has the `drive.file` scope.
 
 Set up once per install:
 
-1. **Make your own Google OAuth client** (once per Google account, not per install). rclone's built-in client is shared by every rclone user and often hits Google's sign-in limit ("rclone has reached its sign-in rate limit"). In [Google Cloud Console](https://console.cloud.google.com/): create a project, enable the Google Drive API, set up the OAuth consent screen as External with yourself as a test user, then create an OAuth client of type **Desktop app**. Publish the consent screen to Production: in test mode Google expires the sign-in after 7 days. The `drive.file` scope doesn't need Google's verification.
-2. **Connect rclone to Google Drive**, with access limited to the files rclone itself creates (`drive.file`), so the token can't read the rest of the Drive. Run `rclone config`, choose `n` (new remote), name it `gdrive`, storage `drive`, paste the client ID and secret, choose scope `drive.file`, and accept the defaults for the rest. A browser window opens to sign in to Google and approve. Answering the prompts keeps the client secret out of shell history, which a `client_secret=…` argument wouldn't.
+1. **Make your own Google OAuth client** (once per Google account, not per install). rclone's built-in client is shared by every rclone user and often hits Google's sign-in limit ("rclone has reached its sign-in rate limit"). In [Google Cloud Console](https://console.cloud.google.com/): create a project, enable the Google Drive API, set up the OAuth consent screen as External with yourself as a test user, then create an OAuth client of type **Desktop app**. Publish the consent screen to Production: in test mode Google expires the sign-in after 7 days. Google hasn't verified this private client, so the sign-in shows an "unverified app" warning; choose Advanced and continue.
+2. **Connect rclone to Google Drive** with scope `drive`. The narrower `drive.file` only shows rclone the files it created itself, so a database saved through Google Drive for desktop would be invisible to it. Run `rclone config`, choose `n` (new remote), name it `gdrive`, storage `drive`, paste the client ID and secret, choose scope `drive`, and accept the defaults for the rest. A browser window opens to sign in to Google and approve. Answering the prompts keeps the client secret out of shell history, which a `client_secret=…` argument wouldn't. To change an existing remote's scope: `rclone config update gdrive scope=drive`, then `rclone config reconnect gdrive:`.
 
-   rclone keeps the client and its token in `~/.config/rclone/rclone.conf` (mode 600). It isn't in the repo and must never be.
-3. Create the folder and the database: `mkdir ~/KeePassXC`, then make the database in KeePassXC and save it there.
-4. Start the triggers (`./install.sh` already enables them) and run a first backup:
+   rclone keeps the client and its token in `~/.config/rclone/rclone.conf` (mode 600). The token can read the whole Drive, so it isn't in the repo and must never be.
+3. Create the folder: `mkdir ~/KeePassXC`. Either save a new database there from KeePassXC, or let the first sync bring down the one already on Drive.
+4. Start the triggers (`./install.sh` already enables them) and run the first sync, which copies what's missing each way. Where both sides have a file, the newer one wins and this machine's copy is kept in `replaced`:
    ```bash
-   systemctl --user enable --now kdbx-backup.path kdbx-backup.timer
-   kdbx-backup
+   systemctl --user enable --now kdbx-sync.path kdbx-sync.timer
+   kdbx-sync --resync
    ```
 
-Check it with `journalctl --user -u kdbx-backup.service` and `rclone lsl gdrive:KeePassXC`. To restore, `rclone copy gdrive:KeePassXC/current ~/KeePassXC` (or pick a file from `history`).
+Check it with `journalctl --user -u kdbx-sync.service` and `rclone lsl gdrive:KeePassXC`; `kdbx-sync --dry-run` shows what the next sync would do. If a sync stops with an error that asks for `--resync`, run `kdbx-sync --resync`. To restore an older version, copy it from `gdrive:KeePassXC/history` (or `replaced`) over the database while KeePassXC has it closed.
