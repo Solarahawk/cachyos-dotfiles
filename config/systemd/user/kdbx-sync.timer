@@ -1,0 +1,11 @@
+# Pick up databases saved on another computer: check Google Drive every 5 minutes
+# (and right after boot or resume, if a check was missed).
+[Unit]
+Description=Sync KeePassXC databases with Google Drive every 5 minutes
+
+[Timer]
+OnCalendar=*:0/5
+Persistent=true
+
+[Install]
+WantedBy=timers.target

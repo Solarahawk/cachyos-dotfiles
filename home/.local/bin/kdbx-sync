@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Sync the KeePassXC databases both ways between this machine and Google Drive with
+# rclone bisync, so a database saved on another computer (through Google Drive for
+# desktop) reaches this one, and this one's saves reach Drive.
+# Only *.kdbx files take part (a key file kept next to the database stays local).
+# A copy that a sync replaces is kept: on Drive in <remote>/history, here in
+# ~/.local/state/kdbx-sync/replaced, each with a timestamp. When both sides changed
+# since the last sync, the newer copy keeps the name and the other is kept beside it
+# as <name>.conflict1.kdbx, with a desktop notification: open the database and use
+# Database > Merge from database on that file, then delete it.
+#
+#   kdbx-sync             sync now
+#   kdbx-sync --dry-run   show what would change, change nothing (also with --resync)
+#   kdbx-sync --resync    first sync (or after an error that asks for one): copies
+#                         what's missing each way; where both have a file, the newer
+#                         one wins and this machine's copy is kept in replaced
+#
+# KDBX_DIR sets the folder (default ~/KeePassXC), KDBX_REMOTE the Drive folder
+# (default gdrive:KeePassXC/current; its history folder sits next to it).
+# kdbx-sync.path runs it when the folder changes, kdbx-sync.timer every 5 minutes.
+set -euo pipefail
+
+dir=${KDBX_DIR:-$HOME/KeePassXC}
+remote=${KDBX_REMOTE:-gdrive:KeePassXC/current}
+history=${remote%/*}/history
+state=${XDG_STATE_HOME:-$HOME/.local/state}/kdbx-sync
+stamp=$(date +%Y%m%d-%H%M%S)
+
+usage() {
+  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
+  exit "${1:-0}"
+}
+
+extra=()
+resync=false
+dry=false
+for arg; do
+  case $arg in
+    --dry-run) dry=true; extra+=(--dry-run) ;;
+    --resync) resync=true ;;
+    -h | --help) usage ;;
+    *) usage 2 >&2 ;;
+  esac
+done
+
+# Databases and the copies it keeps are readable only by this user
+umask 077
+
+[[ -d $dir ]] || { echo "kdbx-sync: no folder $dir" >&2; exit 1; }
+mkdir -p "$state/replaced"
+
+# drive.file only shows rclone the files it created itself, so a database saved from
+# another computer would be invisible and get a duplicate beside it. Needs scope drive.
+if [[ $remote == *:* ]] && rclone config show "${remote%%:*}" 2>/dev/null | grep -qx 'scope = drive.file'; then
+  echo "kdbx-sync: remote ${remote%%:*} has scope drive.file; reconnect it with scope drive (see README: KeePassXC sync)" >&2
+  exit 1
+fi
+
+if $resync; then
+  # Where both sides have a file the newer wins; --backup-dir1 keeps this machine's copy
+  extra+=(--resync --resync-mode newer)
+elif [[ ! -e $state/initialized ]]; then
+  # No first sync yet: do nothing rather than guess which side is right
+  echo "kdbx-sync: not set up yet; run 'kdbx-sync --resync' once (see README: KeePassXC sync)" >&2
+  exit 0
+else
+  # With one database, every change is "all files changed" to bisync's safety check,
+  # so it runs with --force (which also lifts its delete limit). This guard takes its
+  # place: a side with no database at all looks like a mistake, not a sync.
+  local_dbs=("$dir"/*.kdbx)
+  [[ -e ${local_dbs[0]} ]] || { echo "kdbx-sync: no *.kdbx in $dir; not syncing" >&2; exit 1; }
+  [[ -n $(rclone lsf "$remote" --include '*.kdbx' --files-only) ]] ||
+    { echo "kdbx-sync: no *.kdbx in $remote; not syncing" >&2; exit 1; }
+  extra+=(--force)
+fi
+
+rclone bisync "$dir" "$remote" \
+  --include '*.kdbx' \
+  --backup-dir1 "$state/replaced" \
+  --backup-dir2 "$history" \
+  --suffix "-$stamp" --suffix-keep-extension \
+  --conflict-resolve newer --conflict-loser num --conflict-suffix conflict \
+  --resilient --recover --max-lock 2m \
+  -v "${extra[@]}"
+
+if $resync && ! $dry; then
+  touch "$state/initialized"
+fi
+
+# A conflict copy needs a merge by hand; say so on the desktop as well as in the log
+conflicts=("$dir"/*.conflict[0-9]*.kdbx)
+if [[ -e ${conflicts[0]} ]]; then
+  msg="Both sides changed: merge ${conflicts[*]##*/} into the database (Database > Merge from database), then delete it."
+  echo "kdbx-sync: $msg" >&2
+  notify-send --app-name=KeePassXC --urgency=critical "KeePassXC sync conflict" "$msg" 2>/dev/null || true
+fi
